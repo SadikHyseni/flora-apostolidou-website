@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flora Apostolidou · Διαχείριση</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4F0; --panel:#FFFFFF; --ink:#24221F; --ink-2:#615B53; --line:#E4DED4; --line-2:#EFEBE4;
+  --side:#24221F; --side-ink:#D8D2C8; --gold:#C5A46D; --gold-deep:#8A6D3B; --focus:#2F5D9A;
+  --row:22px; --radius:8px;
+  --st-booked-bg:#E6EDF7; --st-booked:#2F5486;
+  --st-paid-bg:#E3F1E7; --st-paid:#256B3E;
+  --st-arrived-bg:#FFF1D6; --st-arrived:#7F5300;
+  --st-chair-bg:#F0E6F8; --st-chair:#6A3D8F;
+  --st-done-bg:#ECEAE6; --st-done:#4D4943;
+  --st-noshow-bg:#FBE4E4; --st-noshow:#A02B2B;
+  --font:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);font-size:14px;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+kbd{font-family:var(--font);font-size:11px;font-weight:600;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:#FBFAF8;color:var(--ink-2)}
+
+/* Main */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.topbar h1{font-size:17px;margin:0 8px 0 0;font-weight:600}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;min-height:36px;padding:0 12px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:#CFC7BA;background:#FBFAF8}
+.btn-icon{width:36px;padding:0;justify-content:center}
+.btn-primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-primary:hover{background:#000;border-color:#000}
+.btn-danger{color:var(--st-noshow);border-color:#E9C6C6}
+.date-label{font-weight:600;font-size:15px;min-width:200px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--panel);min-height:34px;padding:0 12px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.search{position:relative;margin-left:auto}
+.search input{min-height:36px;border:1px solid var(--line);border-radius:6px;padding:0 34px 0 32px;width:250px;background:#FBFAF8}
+.search svg{position:absolute;left:10px;top:10px;width:16px;height:16px;stroke:var(--ink-2);fill:none;stroke-width:1.8}
+.search-results{position:absolute;top:40px;left:0;color:var(--ink);width:300px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px -12px rgba(0,0,0,.25);z-index:30;display:none;max-height:320px;overflow:auto}
+.search-results.show{display:block}
+.search-results button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line-2)}
+.search-results button:hover{background:#F7F5F1}
+.search-results small{display:block;color:var(--ink-2)}
+
+.view{flex:1;min-height:0;display:none}
+.view.active{display:flex}
+
+/* Drawer */
+.drawer{position:absolute;top:0;right:0;bottom:0;width:360px;max-width:100%;background:var(--panel);border-left:1px solid var(--line);box-shadow:-16px 0 40px -24px rgba(0,0,0,.35);transform:translateX(105%);transition:transform 260ms cubic-bezier(.2,.7,.2,1);z-index:20;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.drawer h2{margin:0;font-size:18px}
+.drawer .body{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0;font-size:13.5px}
+.kv dt{color:var(--ink-2)}
+.kv dd{margin:0;font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent}
+.status-flow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.status-flow button{min-height:40px}
+.status-flow button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.section-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:600;margin:0 0 8px}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical}
+.history{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.history li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:#F8F6F2;border-radius:6px}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(36,34,31,.42);display:none;place-items:center;z-index:50;padding:16px}
+.modal-bg.show{display:grid}
+.modal{background:var(--panel);border-radius:12px;width:520px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.modal header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal h2{margin:0;font-size:18px}
+.modal form{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:600;color:var(--ink-2)}
+.field input,.field select{min-height:40px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.modal footer{display:flex;justify-content:flex-end;gap:8px;padding-top:6px}
+.hint{font-size:12px;color:var(--ink-2)}
+.err{color:var(--st-noshow);font-size:13px;display:none}
+.err.show{display:block}
+
+/* Client record */
+.record-head{background:var(--panel);border-bottom:1px solid var(--line);padding:18px 24px 0}
+.record-top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.record-avatar{width:56px;height:56px;border-radius:50%;background:#EDE5D9;color:var(--gold-deep);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+.record-top h2{margin:0;font-size:22px}
+.record-meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--ink-2);margin-top:4px;font-size:13.5px}
+.record-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.record-stats{display:flex;gap:28px;margin:16px 0 0;flex-wrap:wrap}
+.record-stats div{display:flex;flex-direction:column}
+.record-stats b{font-size:18px}
+.record-stats span{font-size:12px;color:var(--ink-2)}
+.tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:500;cursor:pointer;border-bottom:3px solid transparent;color:var(--ink-2);white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold-deep);font-weight:600}
+.tab-body{padding:20px 24px;overflow:auto;flex:1}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.ov-card{padding:16px}
+.ov-card h3{margin:0 0 10px;font-size:13px;color:var(--ink-2);font-weight:600}
+.back-link{border:0;background:none;color:var(--ink-2);cursor:pointer;padding:0;margin-bottom:10px;font-size:13px}
+.back-link:hover{color:var(--ink)}
+
+/* Status colours */
+.st-booked{background:var(--st-booked-bg);border-color:var(--st-booked);color:#1D3557}
+.st-paid{background:var(--st-paid-bg);border-color:var(--st-paid);color:#173F25}
+.st-arrived{background:var(--st-arrived-bg);border-color:var(--st-arrived);color:#4D3300}
+.st-chair{background:var(--st-chair-bg);border-color:var(--st-chair);color:#3F2259}
+.st-done{background:var(--st-done-bg);border-color:var(--st-done);color:#3A3632}
+.st-noshow{background:var(--st-noshow-bg);border-color:var(--st-noshow);color:#6E1C1C}
+.st-cancelled{background:#F3F1EE;border-color:#8E877D;color:#4D4943}
+
+/* Record v2 */
+.rec2-head{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px 0;flex:none}
+.rec2-top{display:flex;align-items:flex-start;gap:14px}
+.rec2-avatar{width:56px;height:56px;border-radius:6px;background:#EDE5D9;color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+.rec2-main{flex:1;min-width:0}
+.rec2-name{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rec2-name h2{margin:0;font-size:19px}
+.rec2-name .meta{color:var(--ink-2);font-size:13.5px}
+.alert-chip{display:inline-flex;align-items:center;gap:5px;background:#FBE4E4;color:#8A1F1F;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.rec2-right{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tag{border-radius:4px;padding:4px 10px;font-size:12.5px;font-weight:600;background:#E6EDF7;color:#1D3557;white-space:nowrap}
+.tag.gold{background:#F4EEE3;color:#6B5228}
+.tag.grey{background:#F1EEE9;color:#4D4943}
+.tag.red{background:#FBE4E4;color:#8A1F1F}
+.rec2-tabs{display:flex;gap:2px;margin-top:6px;overflow-x:auto}
+.rec2-tabs button{border:0;background:none;padding:8px 11px 10px;cursor:pointer;color:#4D4943;border-bottom:2px solid transparent;white-space:nowrap;font-size:14px}
+.rec2-tabs button:hover{color:var(--ink)}
+.rec2-tabs button[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:500}
+.rec2-body{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.rec2-titlebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rec2-titlebar h3{margin:0;font-size:18px;font-weight:500;margin-right:auto}
+.split{display:inline-flex;position:relative}
+.split > .btn:first-child{border-radius:6px 0 0 6px}
+.split > .btn:nth-child(2){border-radius:0 6px 6px 0;border-left:0;width:36px;justify-content:center;padding:0}
+.split-menu{position:absolute;top:40px;right:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 30px -14px rgba(0,0,0,.3);min-width:240px;z-index:10;display:none;padding:4px}
+.split-menu.show{display:block}
+.split-menu button{display:block;width:100%;border:0;background:none;text-align:left;padding:9px 10px;border-radius:6px;cursor:pointer}
+.split-menu button:hover{background:#F6F4F0}
+.btn.on{background:#FBE4E4;border-color:#E9C6C6;color:#8A1F1F}
+.info-banner{display:flex;align-items:center;gap:10px;background:#EEF3FA;border-radius:6px;padding:14px 16px;color:#1D3557;font-size:14px}
+.info-banner.warn{background:#FBEFE0;color:#6B4510}
+.info-banner.red{background:#FBE4E4;color:#8A1F1F}
+.info-banner svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
+.stats-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;background:#fff;align-items:center}
+.stats-bar > div{padding:13px 10px;text-align:center;font-size:14px}
+.early{background:#EAF5EE;border-radius:999px;padding:3px 10px;display:inline-block}
+.early b{color:#256B3E}
+.early.late{background:#FBEFE0}
+.early.late b{color:#8A5A00}
+.sec-title{display:flex;align-items:center;gap:6px;margin:6px 0 0;flex-wrap:wrap}
+.sec-title h3{margin:0 10px 0 0;font-size:17px;font-weight:500}
+.filter-select{border:1px solid transparent;background:none;color:#4D4943;font:inherit;cursor:pointer;padding:4px 6px;border-radius:6px}
+.filter-select:hover{border-color:var(--line)}
+.appt-table{background:#fff;border:1px solid var(--line);border-radius:6px;overflow-x:auto}
+.appt-table table{min-width:1000px}
+.appt-table th{background:#fff;color:var(--ink);font-size:13.5px;border-bottom:1px solid var(--line);position:static}
+.appt-table td{font-size:13.5px;vertical-align:top;padding:12px 14px}
+.appt-table tbody tr:nth-child(odd) td{background:#FAF9F7}
+.when-link{border:0;background:none;padding:0;color:#2F5486;cursor:pointer;font:inherit;text-align:left}
+.when-link:hover{text-decoration:underline}
+.when-sub{display:block;font-size:12.5px;color:var(--ink);margin-top:5px}
+.prac{display:flex;align-items:center;gap:8px}
+.prac i{width:30px;height:30px;border-radius:4px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:12px;flex:none}
+.status-select{appearance:none;-webkit-appearance:none;border:0;border-radius:4px;font:inherit;font-size:12.5px;font-weight:700;padding:5px 26px 5px 10px;cursor:pointer;color:#fff;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.status-select option{color:var(--ink);background:#fff}
+.ss-booked{background-color:#2F5486}.ss-paid{background-color:#256B3E}.ss-arrived{background-color:#8A5A00}.ss-chair{background-color:#6A3D8F}.ss-done{background-color:#2E7D46}.ss-noshow{background-color:#B03434}.ss-cancelled{background-color:#C23030}
+.row-actions{display:flex;gap:2px;justify-content:flex-end}
+.row-actions button{width:34px;height:34px;border:0;background:none;border-radius:6px;cursor:pointer;display:grid;place-items:center;color:#3F3B36}
+.row-actions button:hover{background:#F1EEE9}
+.row-actions svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}
+.muted{color:var(--ink-2)}
+.ital{font-style:italic;color:var(--ink-2)}
+.empty-row td{text-align:center;padding:24px;color:var(--ink-2)}
+@media (max-width:800px){.stats-bar{grid-template-columns:repeat(2,1fr)}.rec2-top{flex-wrap:wrap}}
+
+/* New client form */
+.nc-page{flex:1;overflow:auto;padding:18px 20px 40px}
+.nc-top{display:flex;align-items:center;gap:12px;max-width:1280px;margin:0 auto 14px}
+.nc-top h2{margin:0;font-size:19px;font-weight:500;margin-right:auto}
+.nc-card{background:#fff;border:1px solid var(--line);border-radius:8px;max-width:1280px;margin:0 auto 16px;padding:18px 22px;display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:10px 32px}
+.nc-card > h3{margin:0;font-size:16px;font-weight:500;grid-row:1 / span 20}
+.nc-col{display:flex;flex-direction:column;gap:10px}
+.nc-row{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:14px}
+.nc-row > label,.nc-row > .lbl-like{text-align:right;color:#3F3B36;font-size:14px}
+.req{color:#B03434;margin-left:3px}
+.nc-row input,.nc-row select,.nc-row textarea{min-height:38px;border:1px solid #CFC9C0;border-radius:4px;padding:0 10px;background:#fff;width:100%;font-size:14px}
+.nc-row textarea{padding:8px 10px;min-height:64px}
+.nc-row input:hover,.nc-row select:hover{border-color:#A9A196}
+.nc-row.invalid input,.nc-row.invalid select{border-color:#B03434;background:#FFF8F8}
+.nc-err{grid-column:2;color:#B03434;font-size:12.5px;margin-top:-6px;display:none}
+.nc-row.invalid + .nc-err{display:block}
+.radios,.checks{display:flex;gap:18px;flex-wrap:wrap;align-items:center;min-height:38px}
+.radios label,.checks label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.radios input,.checks input{width:18px;height:18px;min-height:0;accent-color:var(--ink)}
+.phone{display:flex}
+.phone select{width:96px;flex:none;border-radius:4px 0 0 4px;border-right:0;padding:0 6px}
+.phone input{border-radius:0 4px 4px 0}
+.search-in{position:relative}
+.search-in svg{position:absolute;right:10px;top:10px;width:18px;height:18px;stroke:var(--ink-2);fill:none;stroke-width:1.8;pointer-events:none}
+.dup-warn{max-width:1280px;margin:0 auto 14px;background:#FBEFE0;color:#6B4510;border-radius:6px;padding:12px 16px;display:none;align-items:center;gap:12px}
+.dup-warn.show{display:flex}
+.dup-warn button{margin-left:auto}
+.nc-actions{max-width:1280px;margin:0 auto;display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding-top:18px}
+@media (max-width:1100px){.nc-card{grid-template-columns:1fr}.nc-card > h3{grid-row:auto}}
+@media (max-width:600px){.nc-row{grid-template-columns:1fr;gap:4px}.nc-row > label,.nc-row > .lbl-like{text-align:left}.nc-err{grid-column:1}}
+
+/* Booking form */
+.bk-bg{background:rgba(36,34,31,.18)}
+.bk-bg.show{display:block}
+.bk{position:fixed;width:440px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;background:#fff;border-radius:6px;box-shadow:0 18px 50px -12px rgba(0,0,0,.45);border:1px solid var(--line)}
+.bk-head{display:flex;gap:12px;align-items:center;padding:12px 12px 12px 12px;border-bottom:1px solid var(--line)}
+.bk-avatar{width:54px;height:54px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--accent);background:#fff;flex:none;font-size:18px}
+.bk-avatar.has{background:#EDE5D9;border-color:#EDE5D9}
+.bk-head-txt{flex:1;min-width:0}
+.bk-title{font-size:15px}
+.bk-sub{font-style:italic;color:#3F3B36;margin-top:6px;font-size:14px}
+.bk-x{border:0;background:none;width:36px;height:36px;border-radius:6px;cursor:pointer;align-self:flex-start;color:var(--ink-2)}
+.bk-x:hover{background:#F4F1EC;color:var(--ink)}
+.bk-client{position:relative;display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);min-height:52px}
+.bk-client #bk-search{flex:1;border:0;min-height:36px;font-size:15px;padding:0 4px;background:transparent}
+.bk-client #bk-search:focus{outline:none}
+.bk-client:focus-within{box-shadow:inset 0 -2px 0 var(--accent)}
+.bk-chosen{flex:1;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.bk-link{border:0;background:none;color:#2F5486;cursor:pointer;font-weight:500;padding:4px}
+.bk-icons{display:flex;gap:2px}
+.bk-icons button{width:36px;height:36px;border:0;background:none;border-radius:6px;cursor:pointer;display:grid;place-items:center;color:#2F5486}
+.bk-icons button:first-child{color:var(--ink-2)}
+.bk-icons button:hover{background:#EEF3FA}
+.bk-icons svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8}
+.bk-results{position:absolute;left:8px;right:8px;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 14px 30px -12px rgba(0,0,0,.35);z-index:5;max-height:260px;overflow:auto}
+.bk-results li.hdr{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:6px 8px 4px}
+.bk-results button{width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:5px;cursor:pointer;font-size:14px}
+.bk-results button:hover,.bk-results button.active{background:#F4EEE3}
+.bk-results small{display:block;color:var(--ink-2)}
+.bk-new{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);background:#FBFAF8}
+.bk-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.bk-cell{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);min-width:0}
+.bk-grid .bk-cell.span6,.bk-grid .bk-cell:nth-child(2),.bk-grid .bk-cell:nth-child(5){border-right:0}
+.bk-new .bk-cell:last-child{border-right:0}
+.span1{grid-column:span 1}.span2{grid-column:span 2}.span3{grid-column:span 3}.span6{grid-column:span 6}
+.bk-cell label{font-size:12px;color:#3F3B36}
+.bk-cell input,.bk-cell select,.bk-cell textarea{border:0;background:transparent;font-size:15px;min-height:32px;padding:0 2px;width:100%;color:var(--ink)}
+.bk-cell textarea{min-height:56px;resize:vertical;padding:4px 2px}
+.bk-cell:focus-within{background:#FBF8F3}
+.bk-cell:focus-within label{color:var(--accent);font-weight:600}
+.bk-cell input:focus,.bk-cell select:focus,.bk-cell textarea:focus{outline:none}
+.bk .err{margin:8px 12px 0}
+.bk-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;background:#F4F2EE}
+.bk-foot .btn{min-height:38px;padding:0 16px}
+@media (max-width:520px){.bk{left:8px!important;top:8px!important}}
+
+.bk.blockmode .bk-client,.bk.blockmode #new-client-fields,.bk.blockmode .bk-cell:has(#f-status),.bk.blockmode .bk-cell:has(#f-short){display:none}
+.bk.blockmode .bk-cell:has(#f-service){grid-column:span 5}
+.bk.blockmode .bk-avatar{background:repeating-linear-gradient(135deg,#F1D3A4 0 5px,#fff 5px 10px);border-color:#D49A3F}
+/* Schedule break band in diary */
+.sched-break{position:absolute;left:0;right:0;background:var(--closed);z-index:1;pointer-events:none;border-top:1px solid rgba(0,0,0,.15);border-bottom:1px solid rgba(0,0,0,.15)}
+.sched-break span{position:absolute;left:6px;top:2px;font-size:10.5px;font-weight:600;color:#3F3B36}
+
+/* Settings */
+.set-wrap{flex:1;overflow:auto;padding:16px 20px 40px}
+.set-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;align-items:flex-end}
+.set-tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;color:#4D4943;border-bottom:2px solid transparent;font-size:14.5px}
+.set-tabs button[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:600}
+.saved{margin-left:auto;font-size:13px;color:#256B3E;opacity:0;transition:opacity 300ms;padding-bottom:10px}
+.saved.show{opacity:1}
+.set-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.set-card h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.set-card .desc{margin:0 0 14px;color:var(--ink-2);font-size:13.5px}
+.sched{width:100%;border-collapse:collapse}
+.sched th{background:#FBFAF8;font-size:12.5px;padding:8px 10px;text-align:left;position:static}
+.sched td{padding:6px 10px;border-bottom:1px solid var(--line-2)}
+.sched tr.off td:not(:first-child):not(:nth-child(2)){opacity:.35}
+.sched input[type=time]{min-height:34px;border:1px solid #CFC9C0;border-radius:4px;padding:0 6px;font-size:14px;width:110px}
+.sched input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.sched .hrs{color:var(--ink-2);font-size:12.5px;white-space:nowrap}
+.tool-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tool-row .btn{min-height:34px;font-size:13px}
+.staff-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
+.staff-list{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px}
+.staff-item{width:100%;border:0;background:none;display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;cursor:pointer;text-align:left}
+.staff-item:hover{background:#F6F4F0}
+.staff-item[aria-current="true"]{background:#F4EEE3}
+.staff-item .dot{width:30px;height:30px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.staff-item small{display:block;color:var(--ink-2);font-size:12px}
+.staff-item .off-tag{margin-left:auto;font-size:11px;background:#F1EEE9;border-radius:999px;padding:1px 8px;color:var(--ink-2)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+.form-grid .field input,.form-grid .field select{min-height:38px}
+.colors{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.colors button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.colors button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}
+.toggle input{width:20px;height:20px;accent-color:var(--ink)}
+.svc-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}
+.rota{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.week-switch{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.week-switch button{border:0;background:#fff;padding:7px 14px;cursor:pointer;font-weight:500}
+.week-switch button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ex-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.ex-list li{display:flex;align-items:center;gap:12px;padding:8px 10px;background:#FAF8F5;border-radius:6px;flex-wrap:wrap}
+.ex-list .when{font-weight:600;min-width:150px}
+.ex-list .what{color:var(--ink-2)}
+.ex-list li button{margin-left:auto}
+.ex-add{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.ex-add .field input,.ex-add .field select{min-height:36px}
+.online-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.online-grid .field small{color:var(--ink-2)}
+@media (max-width:900px){.staff-layout{grid-template-columns:1fr}}
+/* Clients pop-up (replaces the clients page) */
+.cl-pop{position:fixed;z-index:45;width:340px;max-height:calc(100vh - 80px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 44px -14px rgba(0,0,0,.4)}
+.cl-pop[hidden]{display:none}
+.cl-head{display:flex;align-items:baseline;gap:8px;padding:12px 14px 6px}
+.cl-head .hint{margin-left:auto;font-size:12px}
+.cl-search{padding:4px 12px 8px}
+.cl-search input{width:100%;min-height:36px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:#FBFAF8}
+.cl-list{list-style:none;margin:0;padding:0 6px 6px;overflow:auto}
+.cl-list button{width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.cl-list button:hover,.cl-list button:focus-visible{background:#F4EEE3}
+.cl-list .ini{width:30px;height:30px;border-radius:50%;background:#EDE5D9;color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.cl-list small{display:block;color:var(--ink-2);font-size:12px}
+.cl-list .when{margin-left:auto;font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+.cl-list .empty{padding:12px;color:var(--ink-2);font-size:13px}
+.cl-foot{border-top:1px solid var(--line);padding:10px 12px;display:flex;justify-content:flex-end}
+
+/* Shortcuts dialog */
+.shortcuts{list-style:none;margin:0;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.shortcuts li{display:flex;justify-content:space-between;align-items:center;gap:16px}
+
+/* Pages */
+.page{flex:1;overflow:auto;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--ink-2);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line);background:#FBFAF8;position:sticky;top:0}
+td{padding:11px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#FAF8F5}
+td input{min-height:34px;border:1px solid var(--line);border-radius:6px;padding:0 8px;width:100%}
+td input[type=number]{width:90px}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.page-head h2{margin:0;font-size:20px}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;padding:14px}
+.g-tile{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#EDE7DE}
+.g-tile img{width:100%;height:100%;object-fit:cover}
+.g-tile button{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.95);cursor:pointer;font-size:16px}
+.g-empty{display:grid;place-items:center;color:var(--ink-2);font-size:12px;text-align:center;padding:8px}
+.upload{border:1.5px dashed #CFC7BA;border-radius:8px;display:grid;place-items:center;aspect-ratio:1;cursor:pointer;color:var(--ink-2);text-align:center;padding:10px}
+.upload:hover{border-color:var(--gold-deep);color:var(--ink)}
+.review{padding:14px;border-bottom:1px solid var(--line-2);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.stars{color:var(--gold-deep);letter-spacing:2px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:all 250ms;z-index:60;pointer-events:none;font-size:13px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.demo-flag{font-size:11px;font-weight:600;color:var(--gold-deep);border:1px solid var(--gold);border-radius:999px;padding:2px 8px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== App shell (diary-style layout) ===== */
+:root{--bar:#24221F;--bar-ink:#E9E4DA;--rail:#FFFFFF;--closed:#BDBBB8;--open:#FFFFFF;--accent:#8A6D3B;--rowline:#ECEAE6;--hourline:#C9C4BB}
+.app{display:flex;flex-direction:column;height:100vh}
+.appbar{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:14px;background:var(--bar);color:var(--bar-ink);height:56px;padding:0 14px;flex:none}
+.bar-icon{border:0;background:none;color:var(--bar-ink);width:40px;height:40px;border-radius:8px;display:grid;place-items:center;cursor:pointer;position:relative}
+.bar-icon:hover{background:rgba(255,255,255,.08);color:#fff}
+.bar-icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+.brand{font-family:'Cormorant Garamond',serif;font-size:24px;color:#fff;letter-spacing:.02em;white-space:nowrap}
+.brand small{font-family:var(--font);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-left:8px;vertical-align:middle}
+.appbar .search{justify-self:center;width:min(420px,100%)}
+.appbar .search input{width:100%;min-height:38px;background:#F4F1EC;border:0;border-radius:6px;padding:0 36px 0 12px;color:var(--ink)}
+.appbar .search svg{left:auto;right:12px;top:11px;stroke:var(--accent)}
+.appbar .search .search-results{top:44px;left:0;right:0;width:auto}
+.bar-right{display:flex;align-items:center;gap:6px}
+.bar-dd{border:0;background:none;color:var(--bar-ink);min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+.bar-dd:hover{background:rgba(255,255,255,.08);color:#fff}
+.bar-dd svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.badge-n{position:absolute;top:3px;right:2px;min-width:17px;height:17px;border-radius:9px;background:var(--gold);color:var(--bar);font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.popover{position:absolute;top:46px;right:0;width:320px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);z-index:40;display:none;text-align:left}
+.popover.show{display:block}
+.popover h3{margin:0;padding:12px 14px;font-size:13px;border-bottom:1px solid var(--line)}
+.popover ul{list-style:none;margin:0;padding:6px}
+.popover li button{width:100%;border:0;background:none;text-align:left;padding:8px;border-radius:6px;cursor:pointer;font-size:13px}
+.popover li button:hover{background:#F6F4F0}
+.popover small{display:block;color:var(--ink-2)}
+
+.shell{flex:1;display:flex;min-height:0}
+.rail{width:60px;background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;padding:10px 8px;gap:4px;flex:none;transition:width 220ms}
+.rail.expanded{width:196px}
+.rail-btn{border:0;background:none;color:#3F3B36;min-height:44px;border-radius:8px;display:flex;align-items:center;gap:12px;padding:0 10px;cursor:pointer;font-weight:500;white-space:nowrap;overflow:hidden}
+.rail-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;flex:none}
+.rail-btn:hover{background:#F4F1EC}
+.rail-btn[aria-current="page"]{color:var(--accent);background:#F4EEE3}
+.rail-btn .lbl{opacity:0;transition:opacity 150ms}
+.rail.expanded .rail-btn .lbl{opacity:1}
+.rail .spacer{flex:1}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+.toolbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;min-height:56px}
+.toolbar h1{margin:0;font-size:18px;font-weight:600}
+.count{font-size:15px;font-weight:600;margin-right:4px;white-space:nowrap}
+.count small{font-weight:500;color:var(--ink-2)}
+.tb-group{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.tb-group > *{border:0;border-left:1px solid var(--line);background:#fff;min-height:36px;padding:0 13px;cursor:pointer;font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap;position:relative}
+.tb-group > *:first-child{border-left:0}
+.tb-group > *:hover{background:#F8F6F2}
+.tb-group button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.tb-group svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tb-date{min-width:170px;justify-content:center}
+.tb-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.tb-group .badge-n{top:-7px;right:-4px;background:var(--accent);color:#fff;border:2px solid #fff;height:19px}
+.tb-group{overflow:visible}
+#date-input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+
+/* ===== Diary grid ===== */
+.diary{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;background:#fff}
+.cols-head{display:grid;background:#fff;border-bottom:1px solid var(--hourline);flex:none}
+.cols-head > div{padding:8px 6px;text-align:center;border-left:1px solid var(--rowline);font-size:13.5px;line-height:1.3}
+.cols-head > div:first-child,.cols-head > div:last-child{border-left:0}
+.cols-head small{display:block;color:var(--ink-2);font-size:11.5px}
+.cols-head .closed-h{color:var(--ink-2)}
+.grid-scroll{flex:1;overflow:auto;position:relative;padding-top:8px;background:#fff}
+.grid{display:grid;position:relative}
+.time-col{position:relative;background:#fff}
+.time-col.left{border-right:1px solid #D9D5CF}
+.time-col.right{border-left:1px solid #D9D5CF}
+.time-col span{position:absolute;font-size:12px;color:#1F1D1A;transform:translateY(-50%);width:100%;padding:0 6px;line-height:1}
+.time-col.left span{text-align:right}
+.time-col span.h{font-weight:400;color:#1F1D1A}
+.staff-col{position:relative;background:var(--closed);border-left:1px solid #B5B1AA;cursor:default}
+.session{position:absolute;left:0;right:0;background:var(--open);cursor:copy}
+.session-tab{position:absolute;left:6px;transform:translateY(-100%);background:var(--tab,#2F5486);color:#fff;font-size:10.5px;font-weight:600;padding:2px 12px 2px 8px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 100%,0 100%);white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.lines{position:absolute;inset:0;pointer-events:none;/* 30-min dark line, 15-min solid grey line, 5-min dashed lines (ROW = 15px per 5 min) */background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='90'%3E%3Crect y='0' width='8' height='1' fill='rgba(0,0,0,0.55)'/%3E%3Crect y='15' width='4' height='1' fill='rgba(0,0,0,0.22)'/%3E%3Crect y='30' width='4' height='1' fill='rgba(0,0,0,0.22)'/%3E%3Crect y='45' width='8' height='1' fill='rgba(0,0,0,0.28)'/%3E%3Crect y='60' width='4' height='1' fill='rgba(0,0,0,0.22)'/%3E%3Crect y='75' width='4' height='1' fill='rgba(0,0,0,0.22)'/%3E%3C/svg%3E");background-size:8px 90px;background-repeat:repeat}
+.closed-day{position:absolute;inset:0;pointer-events:none;display:grid;place-items:start center;padding-top:40px;color:#4D4943;font-weight:600;font-size:14px;z-index:1}
+.block{position:absolute;left:0;right:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(135deg,#F1D3A4 0 7px,#fff 7px 14px);border:1.5px solid #D49A3F;font-size:11px;font-weight:600;color:#6B4510;padding:2px 6px;cursor:default;overflow:hidden}
+.block.leave{background:repeating-linear-gradient(135deg,#C9D6EE 0 7px,#fff 7px 14px);border-color:#5A7DB8;color:#23406E}
+.block span{background:rgba(255,255,255,.85);padding:0 3px}
+.hover-slot{position:absolute;left:2px;right:2px;border:1.5px dashed var(--accent);border-radius:3px;pointer-events:none;display:none;font-size:11px;color:var(--accent);font-weight:600;padding:1px 5px;z-index:3;background:rgba(244,238,227,.6)}
+.appt{position:absolute;left:2px;right:2px;z-index:4;border:0;border-left:3px solid;border-bottom:1px dashed rgba(0,0,0,.28);border-radius:2px;padding:2px 5px;font-size:11.5px;line-height:1.35;overflow:hidden;cursor:pointer;text-align:left;font-family:var(--font)}
+.appt:hover{filter:brightness(.96)}
+.appt{touch-action:none;cursor:grab;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.appt .rs{position:absolute;left:0;right:0;bottom:-1px;height:7px;cursor:ns-resize}
+.appt .rs::after{content:"";position:absolute;left:50%;bottom:2px;width:18px;height:3px;margin-left:-9px;border-radius:2px;background:currentColor;opacity:0;transition:opacity 150ms}
+.appt:hover .rs::after,.appt:focus-visible .rs::after{opacity:.45}
+.appt.ghost-src{opacity:.35}
+.appt.blockappt{background:repeating-linear-gradient(135deg,#F1D3A4 0 7px,#fff 7px 14px);border:1.5px solid #D49A3F;border-left-width:1.5px;color:#6B4510}
+.appt.blockappt.other{background:repeating-linear-gradient(135deg,#D6D3CE 0 7px,#fff 7px 14px);border-color:#7A746B;color:#3A3632}
+.appt.blockappt.leave{background:repeating-linear-gradient(135deg,#C9D6EE 0 7px,#fff 7px 14px);border-color:#5A7DB8;color:#23406E}
+.appt.blockappt .l1 span{background:rgba(255,255,255,.85);padding:0 3px;align-self:flex-start}
+.appt.ghost{z-index:30;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);cursor:grabbing;pointer-events:none;opacity:.95}
+.appt.ghost.bad{outline:2px solid #C83A3A;outline-offset:0}
+.drag-tip{position:absolute;z-index:31;background:var(--ink);color:#fff;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:4px;pointer-events:none;white-space:nowrap;transform:translateY(-100%)}
+.drag-tip.bad{background:#B03434}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
+body.resizing,body.resizing *{cursor:ns-resize!important;user-select:none}
+.appt.selected{outline:2px solid var(--ink);outline-offset:0;z-index:5}
+.appt .l1{display:flex;justify-content:space-between;gap:4px;font-weight:700}
+.appt .l1 span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.appt .svc{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.appt.cat-nails{background:#D6E6F7;border-left-color:#2F5486;color:#16304F}
+.appt.cat-pedi{background:#D5EEE6;border-left-color:#1F6B57;color:#0F3A2F}
+.appt.cat-browlash{background:#F6DCE3;border-left-color:#9C3556;color:#4E1426}
+.appt.done-dim{opacity:.6}
+.now-line{position:absolute;left:0;right:0;height:2px;background:#C83A3A;z-index:6;pointer-events:none}
+.now-line::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#C83A3A}
+.diary .drawer{top:0}
+
+/* Footer */
+.footbar{display:flex;align-items:center;gap:18px;padding:0 16px;height:38px;background:#fff;border-top:1px solid var(--line);font-size:13px;flex:none}
+.footbar button{border:0;background:none;color:var(--accent);cursor:pointer;font-weight:500;padding:0}
+.footbar button:hover{text-decoration:underline}
+.legend-inline{display:flex;gap:12px;margin-left:auto;flex-wrap:wrap;color:var(--ink-2);font-size:12px}
+.legend-inline span{display:flex;align-items:center;gap:5px}
+.legend-inline i{width:12px;height:12px;border-left:3px solid;border-radius:2px;display:inline-block}
+.online-dot{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+.online-dot::before{content:"";width:9px;height:9px;border-radius:50%;background:#2E9B57}
+
+/* Home */
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.home-card{padding:16px}
+.home-card h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.home-card h3 .count-pill{margin-left:auto;font-size:12px;background:#F1EEE9;border-radius:999px;padding:1px 9px;color:var(--ink-2)}
+.home-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.home-list button{width:100%;text-align:left;border:1px solid var(--line-2);background:#FBFAF8;border-radius:6px;padding:8px 10px;cursor:pointer;display:flex;gap:10px;font-size:13px}
+.home-list button:hover{border-color:#CFC7BA;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}
+.kpi b{display:block;font-size:24px}
+.kpi span{font-size:12px;color:var(--ink-2)}
+
+@media (max-width:1000px){
+  .appbar{grid-template-columns:auto 1fr auto}
+  .brand{display:none}
+  .bar-dd .lbl{display:none}
+  .legend-inline{display:none}
+}
+@media (max-width:700px){
+  .rail{display:none}
+  .tb-right{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <button class="bar-icon" id="rail-toggle" aria-label="Εμφάνιση ονομάτων μενού" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="brand">Flora Apostolidou<small>Admin</small></div>
+    <div class="search">
+      <input id="search" type="search" placeholder="Αναζήτηση πελάτη (όνομα ή τηλέφωνο)" aria-label="Αναζήτηση πελάτη (συντόμευση /)" autocomplete="off">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <div class="search-results" id="search-results"></div>
+    </div>
+    <div class="bar-right">
+      <button class="bar-dd" id="loc-btn" title="Κατάστημα"><span class="lbl">Φιλολάου 188Α</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="bar-dd" id="user-btn" title="Χρήστης"><span class="lbl">Φλώρα</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div style="position:relative">
+        <button class="bar-icon" id="bell-btn" aria-label="Νέες online κρατήσεις" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge-n" id="bell-n">0</span></button>
+        <div class="popover" id="bell-pop"><h3>Νέες online κρατήσεις</h3><ul id="bell-list"></ul></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="rail" id="rail" aria-label="Μενού διαχείρισης">
+      <button class="rail-btn" data-view="home" title="Σήμερα"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="lbl">Σήμερα</span></button>
+      <button class="rail-btn" id="clients-btn" title="Πελάτες" aria-haspopup="dialog" aria-expanded="false" aria-controls="cl-pop"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.6 5.4"/></svg><span class="lbl">Πελάτες</span></button>
+      <button class="rail-btn" data-view="newclient" title="Νέος πελάτης"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.7 0 3.2.5 4.4 1.5"/><path d="M18 13v7M14.5 16.5h7"/></svg><span class="lbl">Νέος πελάτης</span></button>
+      <button class="rail-btn" data-view="diary" title="Ημερολόγιο" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/></svg><span class="lbl">Ημερολόγιο</span></button>
+      <button class="rail-btn" data-view="services" title="Υπηρεσίες"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="lbl">Υπηρεσίες</span></button>
+      <button class="rail-btn" data-view="gallery" title="Gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span class="lbl">Gallery</span></button>
+      <button class="rail-btn" data-view="reviews" title="Κριτικές"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="lbl">Κριτικές</span></button>
+      <button class="rail-btn" data-view="settings" title="Ρυθμίσεις"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span class="lbl">Ρυθμίσεις</span></button>
+      <div class="spacer"></div>
+      <button class="rail-btn" id="help-btn" title="Συντομεύσεις (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2-2.3 3.5M12 17h.01"/></svg><span class="lbl">Βοήθεια</span></button>
+    </nav>
+
+    <div class="main">
+      <div class="toolbar">
+        <h1 id="page-title" hidden></h1>
+        <div id="diary-tools" style="display:contents">
+          <span class="count" id="appt-count"></span>
+          <div class="tb-group">
+            <button type="button" id="prev-btn" aria-label="Προηγούμενη (←)" title="Προηγούμενη (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="tb-date" id="date-btn" aria-label="Επιλογή ημερομηνίας"><span id="date-label"></span></button>
+            <button type="button" id="next-btn" aria-label="Επόμενη (→)" title="Επόμενη (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+          <input type="date" id="date-input" tabindex="-1" aria-hidden="true">
+          <div class="tb-group" role="group" aria-label="Γρήγορη μετάβαση">
+            <button type="button" data-jump="-7">-1Ε</button>
+            <button type="button" id="today-btn" title="Σήμερα (T)">Σήμερα</button>
+            <button type="button" data-jump="7">+1Ε</button>
+            <button type="button" data-jumpm="3">+3Μ</button>
+            <button type="button" data-jumpm="6">+6Μ</button>
+          </div>
+          <div class="tb-group">
+            <button type="button" id="eye-btn" aria-pressed="false" title="Απόκρυψη ολοκληρωμένων" aria-label="Απόκρυψη ολοκληρωμένων"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button type="button" id="cal-btn" title="Ημερολόγιο μήνα" aria-label="Επιλογή ημερομηνίας"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></button>
+            <button type="button" id="brush-btn" aria-pressed="false" title="Χρώμα: κατηγορία / κατάσταση" aria-label="Εναλλαγή χρωμάτων κατηγορίας και κατάστασης"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3l3 3-9 9-3-3z"/><path d="M9 12c-3 0-4 2-4 4s-1 3-2 3c2 1 6 1 7-2 .6-1.8.3-3.4-1-5z"/></svg></button>
+          </div>
+          <div class="seg" role="group" aria-label="Προβολή">
+            <button type="button" data-mode="day" aria-pressed="true" title="Ημέρα (D)">Ημέρα</button>
+            <button type="button" data-mode="week" aria-pressed="false" title="Εβδομάδα (W)">Εβδομάδα</button>
+          </div>
+          <div class="tb-right">
+            <div class="tb-group">
+              <button type="button" id="tb-search" title="Αναζήτηση (/)" aria-label="Αναζήτηση"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+              <button type="button" id="tb-tasks" title="Εκκρεμότητες σήμερα" aria-label="Εκκρεμότητες σήμερα"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span class="badge-n" id="tasks-n">0</span></button>
+              <button type="button" id="tb-list" title="Λίστα ημέρας" aria-label="Λίστα ημέρας"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg></button>
+            </div>
+            <button class="btn btn-primary" id="new-btn" title="Νέο ραντεβού (N)">+ Νέο ραντεβού</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOME -->
+      <section class="view" id="view-home"><div class="page" id="home-page"></div></section>
+
+      <!-- DIARY -->
+      <section class="view active" id="view-diary">
+        <div class="diary">
+          <div class="cols-head" id="cols-head"></div>
+          <div class="grid-scroll" id="grid-scroll"><div class="grid" id="grid"></div></div>
+          <aside class="drawer" id="drawer" aria-label="Στοιχεία ραντεβού"></aside>
+        </div>
+      </section>
+      <!-- CLIENTS -->
+
+      <!-- CLIENT RECORD -->
+      <section class="view" id="view-client" style="flex-direction:column">
+        <div class="rec2-head" id="record-head"></div>
+        <div class="rec2-body" id="record-body" role="tabpanel"></div>
+      </section>
+
+      <!-- NEW CLIENT -->
+      <section class="view" id="view-newclient" style="flex-direction:column">
+        <form class="nc-page" id="nc-form" novalidate>
+          <div class="nc-top"><h2>Νέος πελάτης</h2><span class="hint">Τα πεδία με <span class="req">*</span> είναι υποχρεωτικά</span></div>
+          <div class="dup-warn" id="nc-dup" role="alert"><span id="nc-dup-text"></span><button type="button" class="btn" id="nc-dup-open">Άνοιγμα καρτέλας</button></div>
+
+          <div class="nc-card">
+            <h3>Βασικά στοιχεία</h3>
+            <div class="nc-col">
+              <div class="nc-row"><label for="nc-title">Προσφώνηση</label><select id="nc-title"><option value="">Επιλογή...</option><option>Κα</option><option>Δεσποινίς</option><option>Κος</option></select></div>
+              <div class="nc-row" data-req><label for="nc-first">Όνομα<span class="req">*</span></label><input id="nc-first" autocomplete="given-name"></div>
+              <p class="nc-err">Συμπληρώστε το όνομα.</p>
+              <div class="nc-row" data-req><label for="nc-last">Επώνυμο<span class="req">*</span></label><input id="nc-last" autocomplete="family-name"></div>
+              <p class="nc-err">Συμπληρώστε το επώνυμο.</p>
+              <div class="nc-row"><label for="nc-pref">Προτιμώμενο όνομα</label><input id="nc-pref" placeholder="π.χ. Κική"></div>
+              <div class="nc-row"><label for="nc-dob">Ημ. γέννησης</label><input id="nc-dob" type="date" aria-describedby="nc-dob-hint"></div>
+              <div class="nc-row"><span class="lbl-like"></span><span class="hint" id="nc-dob-hint" style="margin-top:-6px">Για ευχές και προσφορά γενεθλίων</span></div>
+              <div class="nc-row"><span class="lbl-like" id="nc-sex-l">Φύλο</span><div class="radios" role="radiogroup" aria-labelledby="nc-sex-l"><label><input type="radio" name="nc-sex" value="F">Γυναίκα</label><label><input type="radio" name="nc-sex" value="M">Άνδρας</label><label><input type="radio" name="nc-sex" value="" checked>Δεν δηλώνεται</label></div></div>
+            </div>
+            <div class="nc-col">
+              <div class="nc-row"><label for="nc-source">Πώς μας βρήκε</label><div class="search-in"><input id="nc-source" list="nc-sources" placeholder="Αναζήτηση πηγής..."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div></div>
+              <datalist id="nc-sources"><option value="Instagram"><option value="Google"><option value="Treatwell"><option value="Σύσταση φίλης"><option value="Περαστική από το κατάστημα"><option value="Facebook"><option value="TikTok"></datalist>
+              <div class="nc-row"><label for="nc-staff">Προτιμώμενη τεχνίτρια</label><select id="nc-staff"><option value="">Καμία προτίμηση</option></select></div>
+              <div class="nc-row"><label for="nc-alert">Προειδοποίηση</label><input id="nc-alert" placeholder="π.χ. αλλεργία σε ακρυλικό, ευαίσθητο δέρμα"></div>
+              <div class="nc-row"><label for="nc-notes">Σημειώσεις</label><textarea id="nc-notes" placeholder="Αγαπημένα χρώματα, σχήμα νυχιών, προτιμήσεις"></textarea></div>
+              <div class="nc-row"><label for="nc-legacy">ID Treatwell</label><input id="nc-legacy" placeholder="Για μεταφορά από Treatwell"></div>
+            </div>
+          </div>
+
+          <div class="nc-card">
+            <h3>Επικοινωνία</h3>
+            <div class="nc-col">
+              <div class="nc-row"><label for="nc-addr1">Διεύθυνση</label><input id="nc-addr1" autocomplete="address-line1"></div>
+              <div class="nc-row"><label for="nc-addr2">Διεύθυνση 2</label><input id="nc-addr2" autocomplete="address-line2"></div>
+              <div class="nc-row"><label for="nc-area">Περιοχή</label><input id="nc-area" placeholder="π.χ. Άγιος Αρτέμιος"></div>
+              <div class="nc-row"><label for="nc-city">Πόλη</label><input id="nc-city" autocomplete="address-level2" value="Αθήνα"></div>
+              <div class="nc-row"><label for="nc-zip">Τ.Κ.</label><input id="nc-zip" autocomplete="postal-code" inputmode="numeric" maxlength="6" placeholder="116 36"></div>
+            </div>
+            <div class="nc-col">
+              <div class="nc-row"><label for="nc-email">Email</label><input id="nc-email" type="email" autocomplete="email"></div>
+              <p class="nc-err" id="nc-email-err">Το email δεν φαίνεται σωστό.</p>
+              <div class="nc-row" data-req><label for="nc-mobile">Κινητό<span class="req">*</span></label><div class="phone"><select aria-label="Κωδικός χώρας κινητού" id="nc-mobile-cc"><option value="+30">🇬🇷 +30</option><option value="+357">🇨🇾 +357</option><option value="+44">🇬🇧 +44</option><option value="+49">🇩🇪 +49</option></select><input id="nc-mobile" type="tel" autocomplete="tel-national" placeholder="69x xxx xxxx"></div></div>
+              <p class="nc-err">Συμπληρώστε ένα έγκυρο κινητό (10 ψηφία).</p>
+              <div class="nc-row"><label for="nc-home">Σταθερό</label><div class="phone"><select aria-label="Κωδικός χώρας σταθερού"><option>🇬🇷 +30</option><option>🇨🇾 +357</option><option>🇬🇧 +44</option></select><input id="nc-home" type="tel" placeholder="21x xxx xxxx"></div></div>
+              <div class="nc-row"><label for="nc-prefphone">Προτιμώμενο τηλέφωνο</label><select id="nc-prefphone"><option>Κινητό</option><option>Σταθερό</option></select></div>
+              <div class="nc-row"><label for="nc-consent">Συγκατάθεση marketing</label><select id="nc-consent"><option value="">Επιλογή...</option><option value="yes">Ναι, θέλει προσφορές</option><option value="no">Όχι</option></select></div>
+              <div class="nc-row"><span class="lbl-like" id="nc-comm-l">Τρόποι επικοινωνίας</span><div class="checks" role="group" aria-labelledby="nc-comm-l"><label><input type="checkbox" id="nc-c-email" checked>Email</label><label><input type="checkbox" id="nc-c-sms" checked>SMS</label><label><input type="checkbox" id="nc-c-viber">Viber</label></div></div>
+              <div class="nc-row"><span class="lbl-like"></span><label class="checks" style="min-height:0;gap:7px;justify-content:flex-start"><input type="checkbox" id="nc-account">Αποστολή πρόσκλησης για online λογαριασμό</label></div>
+            </div>
+          </div>
+
+          <div class="nc-actions">
+            <button type="button" class="btn" id="nc-cancel">Άκυρο</button>
+            <button type="submit" class="btn" data-next="record">Αποθήκευση</button>
+            <button type="submit" class="btn btn-primary" data-next="book">Αποθήκευση &amp; νέο ραντεβού</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- SERVICES -->
+      <section class="view" id="view-services">
+        <div class="page">
+          <div class="page-head"><h2>Υπηρεσίες &amp; τιμές</h2><button class="btn" id="add-service-btn">+ Νέα υπηρεσία</button></div>
+          <div class="card" style="overflow-x:auto"><table><thead><tr><th>Υπηρεσία</th><th>Διάρκεια (λεπτά)</th><th>Τιμή (€)</th><th>Προκαταβολή (€)</th><th>Online</th></tr></thead><tbody id="services-body"></tbody></table></div>
+          <p class="hint" style="margin-top:10px">Οι αλλαγές εμφανίζονται αμέσως στη σελίδα κρατήσεων.</p>
+        </div>
+      </section>
+
+      <!-- GALLERY -->
+      <section class="view" id="view-gallery">
+        <div class="page">
+          <div class="page-head"><h2>Gallery ιστοσελίδας</h2><span class="hint">Ανεβάστε φωτογραφίες από το κινητό ή τον υπολογιστή.</span></div>
+          <div class="card"><div class="gallery-grid" id="gallery-grid"></div></div>
+        </div>
+      </section>
+
+      <!-- REVIEWS -->
+      <section class="view" id="view-reviews">
+        <div class="page">
+          <div class="page-head"><h2>Κριτικές</h2></div>
+          <div class="card" id="reviews-list"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings" style="flex-direction:column">
+        <div class="set-wrap">
+          <div class="set-tabs" role="tablist" aria-label="Ρυθμίσεις">
+            <button type="button" role="tab" data-stab="shop">Κατάστημα &amp; αργίες</button>
+            <button type="button" role="tab" data-stab="staff">Προσωπικό &amp; ωράρια</button>
+            <button type="button" role="tab" data-stab="online">Online κρατήσεις</button>
+            <span class="saved" id="saved" aria-live="polite">✓ Αποθηκεύτηκε</span>
+          </div>
+          <div id="set-body"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+  <footer class="footbar">
+    <button type="button" id="foot-help">Οδηγός &amp; συντομεύσεις</button>
+    <button type="button" id="foot-support">Υποστήριξη</button>
+    <a href="../website/index.html" target="_blank" rel="noopener" style="color:var(--accent);font-weight:500;text-decoration:none">Ιστοσελίδα ↗</a>
+    <div class="legend-inline" id="legend-inline" aria-label="Υπόμνημα χρωμάτων"></div>
+    <span class="demo-flag">Demo</span>
+    <span class="online-dot">Online</span>
+  </footer>
+</div>
+
+<!-- Booking form (opens next to the clicked slot) -->
+<div class="modal-bg bk-bg" id="modal-bg">
+  <div class="bk" id="bk" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bk-head">
+      <div class="bk-avatar" id="bk-avatar" aria-hidden="true"></div>
+      <div class="bk-head-txt"><div class="bk-title" id="modal-title"></div><div class="bk-sub" id="bk-sub"></div></div>
+      <button type="button" class="bk-x" id="modal-close" aria-label="Κλείσιμο">✕</button>
+    </div>
+    <div class="bk-client">
+      <input type="hidden" id="f-client">
+      <div class="bk-chosen" id="bk-chosen" hidden>
+        <span id="bk-chosen-txt"></span>
+        <button type="button" class="bk-link" id="bk-change">Αλλαγή</button>
+      </div>
+      <input id="bk-search" placeholder="Χωρίς πελάτη" aria-label="Πελάτης: αναζήτηση με όνομα ή τηλέφωνο" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bk-results">
+      <div class="bk-icons">
+        <button type="button" id="bk-find" title="Αναζήτηση πελάτη" aria-label="Αναζήτηση πελάτη"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button type="button" id="bk-recent" title="Τελευταίος πελάτης που είδατε (πατήστε ξανά για τον προηγούμενο)" aria-label="Συμπλήρωση με τον τελευταίο πελάτη που είδατε"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+        <button type="button" id="bk-add" title="Νέος πελάτης" aria-label="Νέος πελάτης"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.7 0 3.2.5 4.4 1.5"/><path d="M18 13v7M14.5 16.5h7"/></svg></button>
+      </div>
+      <ul class="bk-results" id="bk-results" role="listbox" hidden></ul>
+    </div>
+    <div class="bk-new" id="new-client-fields" hidden>
+      <div class="bk-cell"><label for="f-cname">Ονοματεπώνυμο</label><input id="f-cname" autocomplete="off"></div>
+      <div class="bk-cell"><label for="f-cphone">Κινητό</label><input id="f-cphone" type="tel" autocomplete="off"></div>
+    </div>
+    <form id="appt-form" novalidate>
+      <div class="bk-grid">
+        <div class="bk-cell span3"><label for="f-date">Ημερομηνία</label><input id="f-date" type="date"></div>
+        <div class="bk-cell span3"><label for="f-time">Ώρα</label><select id="f-time"></select></div>
+        <div class="bk-cell span3"><label for="f-service">Υπηρεσία</label><select id="f-service"></select></div>
+        <div class="bk-cell span2"><label for="f-status">Κατάσταση</label><select id="f-status"><option value="booked">Κλεισμένο</option><option value="paid">Προκαταβολή ✓</option><option value="arrived">Ήρθε</option></select></div>
+        <div class="bk-cell span1"><label for="f-dur">Διάρκεια</label><select id="f-dur"></select></div>
+        <div class="bk-cell span6"><label for="f-staff">Τεχνίτρια</label><select id="f-staff"></select></div>
+        <div class="bk-cell span6"><label for="f-short">Λίστα σύντομης ειδοποίησης</label><select id="f-short"><option value="no">Όχι</option><option value="yes">Ναι, θέλει νωρίτερη ώρα αν ελευθερωθεί</option></select></div>
+        <div class="bk-cell span6"><label for="f-notes">Σημειώσεις</label><textarea id="f-notes" rows="3" placeholder="π.χ. χρώμα, σχέδιο, αλλεργίες · για «Άλλο»: τι θα κάνει"></textarea></div>
+      </div>
+      <p class="err" id="form-err" role="alert"></p>
+      <div class="bk-foot"><button type="button" class="btn" id="modal-cancel">Άκυρο</button><button type="submit" class="btn btn-primary">Αποθήκευση</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="help-bg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title" style="width:420px">
+    <header><h2 id="help-title">Συντομεύσεις</h2><button class="btn btn-icon" id="help-close" aria-label="Κλείσιμο">✕</button></header>
+    <ul class="shortcuts">
+      <li><span>Νέο ραντεβού</span><kbd>N</kbd></li>
+      <li><span>Αναζήτηση πελάτη</span><kbd>/</kbd></li>
+      <li><span>Σήμερα στο ημερολόγιο</span><kbd>T</kbd></li>
+      <li><span>Αρχική (εκκρεμότητες ημέρας)</span><kbd>H</kbd></li>
+      <li><span>Προηγούμενη / επόμενη ημέρα</span><span><kbd>←</kbd> <kbd>→</kbd></span></li>
+      <li><span>Προβολή ημέρας / εβδομάδας</span><span><kbd>D</kbd> <kbd>W</kbd></span></li>
+      <li><span>Ημερολόγιο / Τελευταίοι πελάτες</span><span><kbd>1</kbd> <kbd>2</kbd></span></li>
+      <li><span>Μετακίνηση ραντεβού 5′ (επιλεγμένο)</span><span><kbd>↑</kbd> <kbd>↓</kbd></span></li>
+      <li><span>Αλλαγή διάρκειας (επιλεγμένο)</span><span><kbd>Shift</kbd>+<kbd>↑↓</kbd></span></li>
+      <li><span>Αναίρεση μετακίνησης</span><kbd>Ctrl+Z</kbd></li>
+      <li><span>Κλείσιμο παραθύρου</span><kbd>Esc</kbd></li>
+      <li><span>Αυτή η λίστα</span><kbd>?</kbd></li>
+    </ul>
+  </div>
+</div>
+
+<div class="modal-bg" id="list-bg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="list-title" style="width:860px">
+    <header><h2 id="list-title">Λίστα ημέρας</h2><button class="btn btn-icon" id="list-close" aria-label="Κλείσιμο">✕</button></header>
+    <div id="list-body" style="overflow-x:auto"></div>
+  </div>
+</div>
+
+<div class="cl-pop" id="cl-pop" role="dialog" aria-label="Τελευταίοι πελάτες" hidden>
+  <div class="cl-head"><strong>Τελευταίοι πελάτες</strong><span class="hint">οι 10 πιο πρόσφατοι</span></div>
+  <div class="cl-search"><input id="cl-q" type="search" placeholder="Αναζήτηση όλων (όνομα ή τηλέφωνο)" aria-label="Αναζήτηση πελάτη" autocomplete="off"></div>
+  <ul class="cl-list" id="cl-list"></ul>
+  <div class="cl-foot"><button type="button" class="btn btn-primary" id="cl-new">+ Νέος πελάτης</button></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ---------- Data ----------
+const DAY_START = 8 * 60, DAY_END = 21 * 60 + 30, STEP = 5;
+const ROW = 15; // px per 5 minutes
+const DAYS = ['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'];
+const DAYS_S = ['Κυρ','Δευ','Τρι','Τετ','Πεμ','Παρ','Σαβ'];
+const MONTHS = ['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'];
+const MONTHS_N = ['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
+
+const STATUSES = {
+  booked:  { label:'Κλεισμένο', cls:'st-booked' },
+  paid:    { label:'Προκαταβολή ✓', cls:'st-paid' },
+  arrived: { label:'Ήρθε', cls:'st-arrived' },
+  chair:   { label:'Σε εξυπηρέτηση', cls:'st-chair' },
+  done:    { label:'Ολοκληρώθηκε', cls:'st-done' },
+  noshow:  { label:'Δεν ήρθε', cls:'st-noshow' },
+  cancelled:{ label:'Ακυρώθηκε', cls:'st-cancelled' }
+};
+
+let staff = [
+  { id:'flora', name:'Φλώρα', role:'Ιδρύτρια · Nails, brows, lashes', color:'#8A6D3B' },
+  { id:'argyro', name:'Αργυρώ', role:'Nail artist', color:'#2F5486' },
+  { id:'eva', name:'Εύα', role:'Nail artist', color:'#6A3D8F' }
+];
+
+let services = [
+  { id:'s1', name:'Ημιμόνιμο combi, ενισχυμένο', dur:75, price:25, deposit:10, online:true },
+  { id:'s2', name:'Combi manicure', dur:40, price:18, deposit:5, online:true },
+  { id:'s3', name:'Μανικιούρ με απλό χρώμα', dur:40, price:18, deposit:5, online:true },
+  { id:'s4', name:'Τεχνητά νύχια', dur:90, price:40, deposit:15, online:true },
+  { id:'s5', name:'Πεντικιούρ', dur:45, price:20, deposit:5, online:true },
+  { id:'s6', name:'Αφαίρεση ημιμόνιμου', dur:15, price:7, deposit:0, online:true },
+  { id:'s7', name:'Σχηματισμός φρυδιών & βαφή', dur:45, price:20, deposit:5, online:true },
+  { id:'s8', name:'Lash lift & tint', dur:45, price:40, deposit:10, online:true },
+  { id:'s9', name:'Brow lamination & tint', dur:60, price:45, deposit:15, online:true }
+];
+
+let clients = [
+  ['Μαρία Παπαδοπούλου','6941234567','maria.p@example.com'],
+  ['Ελένη Γεωργίου','6972345678','eleni.g@example.com'],
+  ['Κατερίνα Νικολάου','6983456789','katerina.n@example.com'],
+  ['Σοφία Δημητρίου','6944567890','sofia.d@example.com'],
+  ['Δέσποινα Ιωάννου','6955678901','despina.i@example.com'],
+  ['Αναστασία Βασιλείου','6976789012','anastasia.v@example.com'],
+  ['Χριστίνα Κωνσταντίνου','6987890123','christina.k@example.com'],
+  ['Γεωργία Αλεξίου','6948901234','georgia.a@example.com'],
+  ['Ιωάννα Μιχαηλίδου','6959012345','ioanna.m@example.com'],
+  ['Βασιλική Θεοδώρου','6970123456','vaso.t@example.com']
+].map((c,i) => ({ id:'c'+i, added:Date.now() - (i + 1) * 2.7 * 86400000, name:c[0], phone:c[1], email:c[2], notes:'', alert: i === 2 ? 'Αλλεργία σε ακρυλικό' : '', account: i % 3 !== 1, waiting:false, blocked:false, balance: i === 4 ? 12 : 0 }));
+
+let hours = [
+  { open:false, from:'09:00', to:'21:00' }, // Sun
+  { open:false, from:'09:00', to:'21:00' }, // Mon
+  { open:true, from:'09:00', to:'21:00' },
+  { open:true, from:'09:00', to:'21:00' },
+  { open:true, from:'09:00', to:'21:00' },
+  { open:true, from:'09:00', to:'21:00' },
+  { open:true, from:'09:00', to:'17:00' }  // Sat
+];
+
+let gallery = [{ src:null, label:'Φωτογραφία 1' },{ src:null, label:'Φωτογραφία 2' },{ src:null, label:'Φωτογραφία 3' }];
+let reviews = [
+  { id:'r1', name:'Μαρία Π.', stars:5, text:'Υπέροχη δουλειά και πολύ ευγενικό προσωπικό.', status:'pending' },
+  { id:'r2', name:'Ελένη Γ.', stars:5, text:'Το ημιμόνιμο κράτησε τρεις εβδομάδες τέλεια.', status:'pending' },
+  { id:'r3', name:'Σοφία Δ.', stars:5, text:'Πεντακάθαρος χώρος, θα ξαναέρθω σίγουρα.', status:'approved' }
+];
+
+// ---------- Helpers ----------
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const toMin = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+const fmt = m => `${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const SPECIAL = {
+  brk:{ id:'brk', name:'Διάλειμμα', dur:30, price:0, deposit:0, online:false, block:'break' },
+  lv: { id:'lv',  name:'Άδεια', dur:60, price:0, deposit:0, online:false, block:'leave' },
+  oth:{ id:'oth', name:'Άλλο', dur:30, price:0, deposit:0, online:false, block:'other' }
+};
+const svc = id => services.find(s => s.id === id) || SPECIAL[id];
+const isBlock = a => !!(SPECIAL[a.service]);
+const who = a => isBlock(a) ? SPECIAL[a.service].name : (cli(a.client) || { name:'—' }).name;
+const cli = id => clients.find(c => c.id === id);
+const stf = id => staff.find(s => s.id === id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
+function openHours(date){
+  const ex = typeof exceptions !== 'undefined' ? exceptions.find(x => x.date === ymd(date)) : null;
+  if (ex) return ex.type === 'closed' ? null : [toMin(ex.from), toMin(ex.to)];
+  const h = hours[date.getDay()]; return h.open ? [toMin(h.from), toMin(h.to)] : null;
+}
+
+// ---------- Sample appointments ----------
+let appts = [];
+let nextId = 1;
+(function seed(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  for (let d = -10; d <= 14; d++) {
+    const date = addDays(today, d);
+    const oh = openHours(date); if (!oh) continue;
+    staff.forEach((s, si) => {
+      let t = oh[0] + ((si * 30 + Math.abs(d) * 15) % 60);
+      let k = 0;
+      while (t < oh[1] - 30) {
+        const sv = services[(si * 3 + k + Math.abs(d)) % services.length];
+        if ((k + si + d) % 3 !== 1 && t + sv.dur <= oh[1]) {
+          let status = d < 0 ? ((k + si) % 9 === 0 ? 'noshow' : (k + si + Math.abs(d)) % 7 === 0 ? 'cancelled' : 'done') : (sv.deposit && (k % 2 === 0) ? 'paid' : 'booked');
+          if (d === 0) {
+            const now = new Date(); const nm = now.getHours()*60 + now.getMinutes();
+            if (t + sv.dur < nm) status = 'done'; else if (t <= nm) status = 'chair'; else if (t - nm < 30) status = 'arrived';
+          }
+          appts.push({ id:nextId++, date:ymd(date), start:t, dur:sv.dur, staff:s.id, service:sv.id, client:clients[(k*3 + si + d*7 + 70) % clients.length].id, status, notes:'', online:(k % 2 === 0), early:(status === 'done' ? ((k*7 + si*3 + Math.abs(d)) % 22) - 5 : null) });
+          t += sv.dur;
+        } else t += 45;
+        t = Math.ceil(t / 15) * 15;
+        k++;
+      }
+    });
+  }
+})();
+
+// ---------- State ----------
+let current = new Date(); current.setHours(0,0,0,0);
+let calMonth = new Date(current.getFullYear(), current.getMonth(), 1);
+let mode = 'day';
+let selectedId = null;
+
+
+// ---------- Schedules (shop, staff, exceptions, online rules) ----------
+const day = (on, from, to, brFrom = '', brTo = '') => ({ on, from, to, brFrom, brTo });
+function weekFromShop(brFrom = '', brTo = ''){ return hours.map((h, i) => day(h.open, h.from, h.to, h.open && i !== 6 ? brFrom : '', h.open && i !== 6 ? brTo : '')); }
+const ALL_SVC = () => services.map(s => s.id);
+Object.assign(staff[0], { label:'Νύχια · Φρύδια · Βλεφαρίδες', active:true, online:true, services:ALL_SVC(), rota:'weekly', sched:{ A:weekFromShop('14:00','14:30'), B:weekFromShop('14:00','14:30') } });
+Object.assign(staff[1], { label:'Νύχια', active:true, online:true, services:['s1','s2','s3','s4','s6'], rota:'weekly', sched:{ A:weekFromShop('14:30','15:00'), B:weekFromShop('14:30','15:00') } });
+Object.assign(staff[2], { label:'Νύχια · Πεντικιούρ', active:true, online:true, services:['s1','s2','s3','s5','s6'], rota:'alternate', sched:{ A:weekFromShop('15:00','15:30'), B:weekFromShop('15:00','15:30').map((d, i) => i === 6 ? day(false,'09:00','17:00') : d) } });
+staff[2].sched.B[2] = day(true, '13:00', '21:00');   // example: week B Tuesday starts later
+
+var exceptions = [];   // { date, label, type:'closed'|'hours', from, to }
+let rotaAnchor = ymd(weekStart(new Date()));          // this week = Week A
+let onlineRules = { ahead:60, notice:2, slot:15, cancel:24, autoConfirm:true };
+
+function shopException(date){ return exceptions.find(x => x.date === ymd(date)); }
+function weekLetter(date){
+  const diff = Math.round((weekStart(date) - parseYmd(rotaAnchor)) / (7 * 86400000));
+  return ((diff % 2) + 2) % 2 === 0 ? 'A' : 'B';
+}
+// Working hours of one person on one date → { from, to, br:[from,to]|null } or null (off / closed)
+function staffDay(staffId, date){
+  const st = stf(staffId); if (!st || !st.active) return null;
+  const ex = shopException(date);
+  if (ex && ex.type === 'closed') return null;
+  const e = st.sched[st.rota === 'alternate' ? weekLetter(date) : 'A'][date.getDay()];
+  if (!e.on) return null;
+  let from = toMin(e.from), to = toMin(e.to);
+  if (ex && ex.type === 'hours') { from = Math.max(from, toMin(ex.from)); to = Math.min(to, toMin(ex.to)); if (to <= from) return null; }
+  const br = e.brFrom && e.brTo && toMin(e.brTo) > toMin(e.brFrom) ? [toMin(e.brFrom), toMin(e.brTo)] : null;
+  return { from, to, br };
+}
+
+// ---------- Blocked time (breaks, leave) ----------
+let blocks = [];
+(function seedBlocks(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  for (let d = -10; d <= 60; d++) {
+    const date = addDays(today, d); const oh = openHours(date); if (!oh) continue;
+    const ds = ymd(date);
+    if (oh[1] - oh[0] > 6 * 60) {
+      blocks.push({ date:ds, staff:'flora', start:14*60, dur:30, label:'Διάλειμμα', type:'break' });
+      blocks.push({ date:ds, staff:'argyro', start:14*60+30, dur:30, label:'Διάλειμμα', type:'break' });
+      blocks.push({ date:ds, staff:'eva', start:15*60, dur:30, label:'Διάλειμμα', type:'break' });
+    }
+  }
+  // one leave day for Eva (next Wednesday)
+  let w = addDays(today, 1); while (w.getDay() !== 3) w = addDays(w, 1);
+  const oh = openHours(w);
+  if (oh) blocks.push({ date:ymd(w), staff:'eva', start:oh[0], dur:oh[1]-oh[0], label:'Άδεια', type:'leave' });
+  // remove sample appointments that overlap blocked time
+  appts = appts.filter(a => !blocks.some(b => b.date === a.date && b.staff === a.staff && a.start < b.start + b.dur && b.start < a.start + a.dur));
+  blocks.filter(b => b.type === 'leave').forEach(b => appts.push({ id:nextId++, date:b.date, start:b.start, dur:b.dur, staff:b.staff, service:'lv', client:null, status:'booked', notes:'', online:false }));
+  blocks = [];
+})();
+function blockedAt(date, staffId, start, dur){ const b = appts.find(x => isBlock(x) && x.date === date && x.staff === staffId && start < x.start + x.dur && x.start < start + dur); return b ? { label:svc(b.service).name, start:b.start, dur:b.dur } : null; }
+
+// ---------- Navigation ----------
+document.querySelectorAll('.rail-btn[data-view]').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+const TITLES = { newclient:'Νέος πελάτης', home:'Σήμερα', diary:'Ημερολόγιο', clients:'Πελάτες', client:'Καρτέλα πελάτη', services:'Υπηρεσίες', gallery:'Gallery', reviews:'Κριτικές', settings:'Ρυθμίσεις' };
+let currentView = 'diary';
+function showView(v){
+  currentView = v;
+  const navKey = v === 'client' ? 'clients' : v;
+  if (v === 'client') $('#clients-btn').setAttribute('aria-current', 'page'); else $('#clients-btn').removeAttribute('aria-current');
+  if (v === 'newclient') { renderNewClient(); }
+  document.querySelectorAll('.rail-btn[data-view]').forEach(b => { if (b.dataset.view === navKey) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  $('#page-title').textContent = TITLES[v];
+  $('#page-title').hidden = v === 'diary';
+  $('#diary-tools').style.display = v === 'diary' ? 'contents' : 'none';
+  ({ newclient:() => {}, home:renderHome, diary:renderDiary, clients:renderClients, client:renderRecord, services:renderServices, gallery:renderGallery, reviews:renderReviews, settings:renderSettings })[v]();
+  renderBadges();
+}
+$('#rail-toggle').onclick = () => { const r = $('#rail'); const ex = r.classList.toggle('expanded'); $('#rail-toggle').setAttribute('aria-expanded', String(ex)); };
+$('#loc-btn').onclick = () => showView('settings');
+$('#user-btn').onclick = () => toast('Συνδεδεμένη ως Φλώρα (διαχειρίστρια)');
+
+// ---------- Diary toolbar ----------
+let hideDone = false, colorBy = 'category';
+function syncCal(){}
+$('#today-btn').onclick = () => { current = new Date(); current.setHours(0,0,0,0); renderDiary(); scrollToNow(); };
+$('#prev-btn').onclick = () => { current = addDays(current, mode === 'week' ? -7 : -1); renderDiary(); };
+$('#next-btn').onclick = () => { current = addDays(current, mode === 'week' ? 7 : 1); renderDiary(); };
+document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { current = addDays(current, Number(b.dataset.jump)); renderDiary(); });
+document.querySelectorAll('[data-jumpm]').forEach(b => b.onclick = () => { const d = new Date(current); d.setMonth(d.getMonth() + Number(b.dataset.jumpm)); current = d; renderDiary(); });
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderDiary(); });
+function pickDate(){ const i = $('#date-input'); i.value = ymd(current); try { i.showPicker(); } catch(e) { i.style.pointerEvents='auto'; i.focus(); } }
+$('#date-btn').onclick = pickDate; $('#cal-btn').onclick = pickDate;
+$('#date-input').onchange = e => { if (e.target.value) { current = parseYmd(e.target.value); renderDiary(); } };
+$('#eye-btn').onclick = () => { hideDone = !hideDone; $('#eye-btn').setAttribute('aria-pressed', String(hideDone)); renderDiary(); toast(hideDone ? 'Τα ολοκληρωμένα κρύφτηκαν' : 'Εμφάνιση όλων'); };
+$('#brush-btn').onclick = () => { colorBy = colorBy === 'category' ? 'status' : 'category'; $('#brush-btn').setAttribute('aria-pressed', String(colorBy === 'status')); renderDiary(); renderLegend(); toast(colorBy === 'status' ? 'Χρώμα ανά κατάσταση' : 'Χρώμα ανά κατηγορία'); };
+$('#tb-search').onclick = () => $('#search').focus();
+$('#tb-tasks').onclick = () => showView('home');
+$('#tb-list').onclick = openDayList;
+
+const CATS = { s1:'nails', s2:'nails', s3:'nails', s4:'nails', s6:'nails', s5:'pedi', s7:'browlash', s8:'browlash', s9:'browlash' };
+const CAT_COL = { nails:['#D6E6F7','#2F5486'], pedi:['#D5EEE6','#1F6B57'], browlash:['#F6DCE3','#9C3556'] };
+const CAT_LABEL = { nails:'Νύχια', pedi:'Πεντικιούρ', browlash:'Φρύδια & βλεφαρίδες' };
+
+function weekStart(d){ const x = new Date(d); const day = (x.getDay() + 6) % 7; return addDays(x, -day); }
+const live = a => a.status !== 'cancelled';
+const realAppt = a => live(a) && !isBlock(a);
+const vis = a => live(a) && !(hideDone && a.status === 'done');
+
+function renderDiary(){
+  document.documentElement.style.setProperty('--row', ROW + 'px');
+  if (mode === 'day') {
+    $('#date-label').textContent = `${DAYS_S[current.getDay()]} ${current.getDate()} ${MONTHS[current.getMonth()].slice(0,3)} ${current.getFullYear()}`;
+    renderDay();
+  } else {
+    const ws = weekStart(current), we = addDays(ws, 6);
+    $('#date-label').textContent = `${ws.getDate()}/${ws.getMonth()+1} – ${we.getDate()}/${we.getMonth()+1}/${we.getFullYear()}`;
+    renderWeek(ws);
+  }
+  const dayList = mode === 'day' ? appts.filter(a => a.date === ymd(current) && realAppt(a)) : appts.filter(a => { if (!realAppt(a)) return false; const d = parseYmd(a.date), ws = weekStart(current); return d >= ws && d < addDays(ws, 7); });
+  $('#appt-count').innerHTML = `${dayList.length} <small>ραντεβού</small>`;
+  renderBadges();
+}
+
+function gridSkeleton(n){
+  const height = (DAY_END - DAY_START) / STEP * ROW;
+  const tmpl = `52px repeat(${n}, minmax(170px, 1fr)) 52px`;
+  const head = $('#cols-head'); head.style.gridTemplateColumns = tmpl;
+  const grid = $('#grid'); grid.style.gridTemplateColumns = tmpl; grid.style.height = height + 'px';
+  // keep header aligned with scrollbar width
+  const sc = $('#grid-scroll'); head.style.paddingRight = (sc.offsetWidth - sc.clientWidth) + 'px';
+  grid.innerHTML = '';
+  grid.appendChild(timeCol(height, 'left'));
+  return { grid, head, height };
+}
+function timeCol(height, side){
+  const tc = document.createElement('div'); tc.className = 'time-col ' + side; tc.style.height = height + 'px';
+  for (let m = DAY_START; m < DAY_END; m += 30) {
+    const s = document.createElement('span'); s.style.top = ((m - DAY_START) / STEP * ROW) + 'px';
+    if (m % 60 === 0) { s.textContent = `${Math.floor(m/60)}:00`; s.className = 'h'; } else s.textContent = '30';
+    tc.appendChild(s);
+  }
+  return tc;
+}
+const y = m => (m - DAY_START) / STEP * ROW;
+
+function buildColumn(grid, height, date, staffId, sessionLabel){
+  const col = document.createElement('div'); col.className = 'staff-col'; col.style.height = height + 'px';
+  const ds = ymd(date);
+  const shop = openHours(date), ex = shopException(date);
+  const sd = staffId ? staffDay(staffId, date) : null;
+  const oh = staffId ? (sd ? [sd.from, sd.to] : null) : shop;
+  col.dataset.date = ds; col.dataset.staff = staffId || '';
+  if (!oh) {
+    const why = !shop || (ex && ex.type === 'closed') ? (ex ? esc(ex.label || 'Κλειστά') : 'Κλειστά') : 'Ρεπό';
+    col.innerHTML = `<div class="lines"></div><div class="closed-day">${why}</div>`;
+  } else {
+    const sess = document.createElement('div'); sess.className = 'session'; sess.style.top = y(oh[0]) + 'px'; sess.style.height = (y(oh[1]) - y(oh[0])) + 'px';
+    col.appendChild(sess);
+    if (sd && sd.br) { const br = document.createElement('div'); br.className = 'sched-break'; br.style.top = y(sd.br[0]) + 'px'; br.style.height = (y(sd.br[1]) - y(sd.br[0])) + 'px'; br.innerHTML = `<span>${fmt(sd.br[0])} Διάλειμμα</span>`; col.appendChild(br); }
+    const lines = document.createElement('div'); lines.className = 'lines'; col.appendChild(lines);
+    if (sessionLabel) { const tab = document.createElement('div'); tab.className = 'session-tab'; tab.style.top = y(oh[0]) + 'px'; tab.style.setProperty('--tab', sessionLabel[1]); tab.textContent = sessionLabel[0]; col.appendChild(tab); }
+  }
+  // The admin can book anywhere: open or closed hours, breaks, closed days
+  col.style.cursor = 'copy';
+  const hv = document.createElement('div'); hv.className = 'hover-slot'; col.appendChild(hv);
+  const slotAt = e => { const r = col.getBoundingClientRect(); return Math.min(DAY_END - 5, DAY_START + Math.floor((e.clientY - r.top) / ROW) * STEP); };
+  col.addEventListener('mousemove', e => {
+    if (e.target.closest('.appt')) { hv.style.display = 'none'; return; }
+    const m = slotAt(e);
+    hv.style.display = 'block'; hv.style.top = y(m) + 'px'; hv.style.height = (ROW * 2) + 'px'; hv.textContent = '+ ' + fmt(m);
+  });
+  col.addEventListener('mouseleave', () => hv.style.display = 'none');
+  col.addEventListener('click', e => {
+    if (e.target.closest('.appt')) return;
+    openModal({ date:ds, start:slotAt(e), staff:staffId || staff[0].id, anchor:{ x:e.clientX, y:e.clientY } });
+  });
+  grid.appendChild(col);
+  return col;
+}
+
+function blockEl(b){
+  const el = document.createElement('div'); el.className = 'block' + (b.type === 'leave' ? ' leave' : '');
+  el.style.top = y(b.start) + 'px'; el.style.height = (b.dur / STEP * ROW) + 'px';
+  el.innerHTML = `<span>${fmt(b.start)} ${esc(b.label)}</span>`;
+  el.title = `${b.label} ${fmt(b.start)} – ${fmt(b.start + b.dur)}`;
+  return el;
+}
+
+function apptEl(a, compact){
+  const s = svc(a.service), c = cli(a.client) || { name:who(a) }, st = STATUSES[a.status];
+  const b = document.createElement('button'); b.type = 'button';
+  const colorCls = colorBy === 'status' ? st.cls : 'cat-' + (CATS[a.service] || 'nails');
+  b.className = `appt ${colorCls}` + (a.id === selectedId ? ' selected' : '');
+  b.style.top = (y(a.start) + 1) + 'px';
+  b.style.height = (a.dur / STEP * ROW - 2) + 'px';
+  b.setAttribute('aria-label', `${fmt(a.start)} ${c.name}, ${s.name}, ${st.label}`);
+  const mark = a.status === 'paid' ? '€' : a.status === 'arrived' ? 'Α' : a.status === 'chair' ? '●' : a.status === 'noshow' ? '✕' : '';
+  if (isBlock(a)) {
+    b.className = 'appt blockappt' + (a.service === 'lv' ? ' leave' : a.service === 'oth' ? ' other' : '') + (a.id === selectedId ? ' selected' : '');
+    b.setAttribute('aria-label', `${fmt(a.start)} ${s.name}, έως ${fmt(a.start + a.dur)}`);
+    b.innerHTML = `<span class="l1"><span>${fmt(a.start)} ${esc(a.service === 'oth' && a.notes ? a.notes : s.name)}</span></span>${a.notes && !compact && a.service !== 'oth' ? `<span class="svc">${esc(a.notes)}</span>` : ''}`;
+  } else
+  b.innerHTML = `<span class="l1"><span>${fmt(a.start)} ${esc(c.name)}</span><span aria-hidden="true">${mark}</span></span>${compact ? '' : `<span class="svc">${esc(s.name)}</span>`}${a.notes && !compact ? `<span class="svc" style="font-style:italic">${esc(a.notes)}</span>` : ''}`;
+  b.title = 'Σύρετε για μετακίνηση · τραβήξτε την κάτω άκρη για αλλαγή διάρκειας';
+  if (a.status !== 'cancelled') { // past / completed appointments can be moved and resized too
+    const rs = document.createElement('span'); rs.className = 'rs'; rs.setAttribute('aria-hidden', 'true'); b.appendChild(rs);
+    b.addEventListener('pointerdown', e => startDrag(e, a, b, e.target === rs ? 'resize' : 'move'));
+    b.addEventListener('keydown', e => apptKeys(e, a));
+  }
+  b.addEventListener('click', e => { e.stopPropagation(); if (justDragged) { justDragged = false; return; } openDrawer(a.id); });
+  return b;
+}
+
+// ---------- Drag to move / resize ----------
+const SNAP = 5;
+let justDragged = false;
+const undoStack = [];
+// Rules for ONLINE bookings from the website only (opening hours, breaks, clashes).
+// The admin diary ignores them: Flora can book, move and extend anything.
+function placeProblem(a, date, staffId, start, dur){
+  const sd = staffDay(staffId, parseYmd(date));
+  if (!sd) return 'Δεν εργάζεται αυτή την ημέρα';
+  if (start < sd.from || start + dur > sd.to) return `Εκτός ωραρίου (${fmt(sd.from)}–${fmt(sd.to)})`;
+  if (sd.br && start < sd.br[1] && sd.br[0] < start + dur) return `Διάλειμμα ${fmt(sd.br[0])}–${fmt(sd.br[1])}`;
+  if (!stf(staffId).online) return 'Δεν δέχεται online κρατήσεις';
+  if (!stf(staffId).services.includes(a.service)) return 'Δεν κάνει αυτή την υπηρεσία';
+  const clash = appts.find(x => x !== a && live(x) && x.date === date && x.staff === staffId && start < x.start + x.dur && x.start < start + dur);
+  if (clash) return `Συμπίπτει με ${who(clash)} ${fmt(clash.start)}`;
+  const blk = blockedAt(date, staffId, start, dur);
+  if (blk) return `${blk.label} ${fmt(blk.start)}–${fmt(blk.start + blk.dur)}`;
+  return null;
+}
+function applyChange(a, ch, label){
+  const before = { date:a.date, staff:a.staff, start:a.start, dur:a.dur };
+  if (ch.date === a.date && ch.staff === a.staff && ch.start === a.start && ch.dur === a.dur) return false;
+  Object.assign(a, ch);
+  undoStack.push({ a, before });
+  renderDiary();
+  if ($('#drawer').classList.contains('open') && selectedId === a.id) openDrawer(a.id);
+  return true;
+}
+function undoLast(){
+  const u = undoStack.pop(); if (!u) return;
+  if (u.restore) appts.push(u.a); else Object.assign(u.a, u.before);
+  renderDiary();
+}
+function moveLabel(a){ return `${who(a)}: ${parseYmd(a.date).getDate()}/${parseYmd(a.date).getMonth()+1} ${fmt(a.start)}–${fmt(a.start + a.dur)} με ${stf(a.staff).name}`; }
+
+function startDrag(e, a, el, kind){
+  if (e.button !== 0) return;
+  e.preventDefault();
+  const grid = $('#grid');
+  const gridRect = () => grid.getBoundingClientRect();
+  const srcCol = el.parentElement;
+  const startY = e.clientY, startX = e.clientX;
+  const grabOffset = e.clientY - el.getBoundingClientRect().top;
+  let ghost = null, tip = null, target = null, active = false;
+  try { el.setPointerCapture(e.pointerId); } catch(_) {}
+
+  function ensureGhost(){
+    if (ghost) return;
+    active = true;
+    document.body.classList.add(kind === 'move' ? 'dragging' : 'resizing');
+    ghost = el.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('selected');
+    ghost.style.right = 'auto';
+    grid.appendChild(ghost);
+    tip = document.createElement('div'); tip.className = 'drag-tip'; grid.appendChild(tip);
+    el.classList.add('ghost-src');
+  }
+  function colAt(x, yy){
+    const cols = [...grid.querySelectorAll('.staff-col')];
+    return cols.find(c => { const r = c.getBoundingClientRect(); return x >= r.left && x < r.right; }) || null;
+  }
+  function onMove(ev){
+    if (!active && Math.abs(ev.clientY - startY) < 4 && Math.abs(ev.clientX - startX) < 4) return;
+    ensureGhost();
+    const gr = gridRect();
+    let col = srcCol, start = a.start, dur = a.dur;
+    if (kind === 'move') {
+      col = colAt(ev.clientX, ev.clientY) || srcCol;
+      const topPx = ev.clientY - gr.top - grabOffset;
+      start = DAY_START + Math.round(topPx / ROW) * STEP;
+      start = Math.round(start / SNAP) * SNAP;
+      start = Math.max(DAY_START, Math.min(start, DAY_END - dur));
+    } else {
+      const bottomPx = ev.clientY - gr.top;
+      const end = Math.round((DAY_START + bottomPx / ROW * STEP) / SNAP) * SNAP;
+      dur = Math.max(SNAP, Math.min(end, DAY_END) - a.start); // as long as you like, up to the end of the diary
+    }
+    const date = col.dataset.date;
+    const staffId = (mode === 'day' && col.dataset.staff) ? col.dataset.staff : a.staff;
+    target = { date, staff:staffId, start, dur };
+    const problem = null;
+    const cr = col.getBoundingClientRect();
+    ghost.style.left = (cr.left - gr.left + 2) + 'px';
+    ghost.style.width = (cr.width - 4) + 'px';
+    ghost.style.top = (y(start) + 1) + 'px';
+    ghost.style.height = (dur / STEP * ROW - 2) + 'px';
+    ghost.classList.toggle('bad', !!problem);
+    const t1 = ghost.querySelector('.l1 span'); if (t1) t1.textContent = `${fmt(start)} ${who(a)}`;
+    tip.classList.toggle('bad', !!problem);
+    tip.textContent = problem ? problem : (kind === 'move' ? `${fmt(start)}–${fmt(start + dur)}${mode === 'day' ? ' · ' + stf(staffId).name : ' · ' + DAYS_S[parseYmd(date).getDay()] + ' ' + parseYmd(date).getDate()}` : `${dur} λεπτά · έως ${fmt(start + dur)}`);
+    tip.style.left = (cr.left - gr.left + 4) + 'px';
+    tip.style.top = (y(start) - 2) + 'px';
+    // auto-scroll near edges
+    const sc = $('#grid-scroll'), sr = sc.getBoundingClientRect();
+    if (ev.clientY > sr.bottom - 30) sc.scrollTop += 12; else if (ev.clientY < sr.top + 30) sc.scrollTop -= 12;
+  }
+  function onUp(){
+    el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onCancel);
+    document.body.classList.remove('dragging', 'resizing');
+    if (!active) return;
+    justDragged = true; setTimeout(() => justDragged = false, 50);
+    ghost.remove(); tip.remove(); el.classList.remove('ghost-src');
+    if (target) {
+      const ok = applyChange(a, target, kind === 'move' ? 'Μετακινήθηκε: ' + moveLabel({ ...a, ...target }) : `Διάρκεια ${target.dur} λεπτά (έως ${fmt(target.start + target.dur)})`);
+      if (!ok) renderDiary();
+    }
+  }
+  function onCancel(){ if (ghost) { ghost.remove(); tip.remove(); el.classList.remove('ghost-src'); } document.body.classList.remove('dragging','resizing'); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerup', onUp); }
+  el.addEventListener('pointermove', onMove);
+  el.addEventListener('pointerup', onUp);
+  el.addEventListener('pointercancel', onCancel);
+}
+
+// Keyboard: ↑/↓ move 5 min, Shift+↑/↓ shorten/extend
+function apptKeys(e, a){
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault(); e.stopPropagation();
+  const d = e.key === 'ArrowUp' ? -SNAP : SNAP;
+  const ok = e.shiftKey ? applyChange(a, { date:a.date, staff:a.staff, start:a.start, dur:Math.max(SNAP, Math.min(DAY_END - a.start, a.dur + d)) }, `Διάρκεια ${Math.max(SNAP, a.dur + d)} λεπτά`)
+                        : applyChange(a, { date:a.date, staff:a.staff, start:a.start + d, dur:a.dur }, `Μετακινήθηκε στις ${fmt(a.start + d)}`);
+  const again = [...document.querySelectorAll('.appt')].find(x => x.getAttribute('aria-label')?.startsWith(fmt(a.start) + ' ' + who(a)));
+  if (again) again.focus();
+}
+
+function renderDay(){
+  const team = staff.filter(s => s.active);
+  const { grid, head, height } = gridSkeleton(team.length);
+  const ds = ymd(current);
+  head.innerHTML = '<div></div>' + team.map(s => {
+    const leave = appts.find(b => b.date === ds && b.staff === s.id && b.service === 'lv' && live(b));
+    const sd = staffDay(s.id, current);
+    const sub = leave ? 'Άδεια' : sd ? `${fmt(sd.from)}–${fmt(sd.to)}${s.rota === 'alternate' ? ' · Εβδ. ' + (weekLetter(current) === 'A' ? 'Α' : 'Β') : ''}` : (openHours(current) ? 'Ρεπό' : 'Κλειστά');
+    return `<div class="${sd ? '' : 'closed-h'}"><strong><span class="staff-dot" style="background:${s.color};width:10px;height:10px;display:inline-block;margin-right:6px;vertical-align:middle"></span>${esc(s.name)}</strong><small>${sub}</small></div>`;
+  }).join('') + '<div></div>';
+  team.forEach(s => {
+    const col = buildColumn(grid, height, current, s.id, [s.label || s.role, s.color]);
+    layoutLanes(appts.filter(a => a.date === ds && a.staff === s.id && vis(a))).forEach(({ a, lane, n }) => {
+      const el = apptEl(a, n > 2);
+      if (n > 1) { el.style.left = `calc(${lane * 100 / n}% + 1px)`; el.style.right = 'auto'; el.style.width = `calc(${100 / n}% - 2px)`; }
+      col.appendChild(el);
+    });
+  });
+  grid.appendChild(timeCol(height, 'right'));
+  addNowLine(grid, [current]);
+}
+
+// Put overlapping appointments next to each other (only within groups that actually overlap)
+function layoutLanes(list){
+  const sorted = [...list].sort((p,q) => p.start - q.start || q.dur - p.dur);
+  const out = []; let group = [], groupEnd = -1;
+  const flush = () => { const lanes = []; group.forEach(a => { let li = lanes.findIndex(end => end <= a.start); if (li === -1) { li = lanes.length; lanes.push(0); } lanes[li] = a.start + a.dur; out.push({ a, lane:li }); }); const n = lanes.length; out.slice(out.length - group.length).forEach(o => o.n = n); group = []; };
+  sorted.forEach(a => { if (group.length && a.start >= groupEnd) { flush(); groupEnd = -1; } group.push(a); groupEnd = Math.max(groupEnd, a.start + a.dur); });
+  if (group.length) flush();
+  return out;
+}
+function renderWeek(ws){
+  const days = [...Array(7)].map((_,i) => addDays(ws, i));
+  const { grid, head, height } = gridSkeleton(7);
+  head.innerHTML = '<div></div>' + days.map(d => `<div><strong>${DAYS_S[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}</strong><small>${appts.filter(a => a.date === ymd(d) && realAppt(a)).length} ραντεβού</small></div>`).join('') + '<div></div>';
+  days.forEach(d => {
+    const col = buildColumn(grid, height, d, null, null);
+    const list = appts.filter(a => a.date === ymd(d) && vis(a)).sort((p,q) => p.start - q.start);
+    const lanes = [];
+    list.forEach(a => { let li = lanes.findIndex(end => end <= a.start); if (li === -1) { li = lanes.length; lanes.push(0); } lanes[li] = a.start + a.dur; a._lane = li; });
+    const n = Math.max(lanes.length, 1);
+    list.forEach(a => { const el = apptEl(a, true); el.style.left = `calc(${a._lane * 100 / n}% + 1px)`; el.style.right = 'auto'; el.style.width = `calc(${100 / n}% - 2px)`; col.appendChild(el); });
+  });
+  grid.appendChild(timeCol(height, 'right'));
+  addNowLine(grid, days);
+}
+
+function addNowLine(grid, days){
+  const now = new Date(); const idx = days.findIndex(d => ymd(d) === ymd(now)); if (idx === -1) return;
+  const m = now.getHours()*60 + now.getMinutes(); if (m < DAY_START || m > DAY_END) return;
+  const cols = [...grid.querySelectorAll('.staff-col')];
+  (mode === 'day' ? cols : [cols[idx]]).forEach(col => { const l = document.createElement('div'); l.className = 'now-line'; l.style.top = y(m) + 'px'; col.appendChild(l); });
+}
+function scrollToNow(){ const now = new Date(); const m = now.getHours()*60 + now.getMinutes(); $('#grid-scroll').scrollTop = Math.max(0, y(Math.max(m, 9*60)) - 120); }
+
+function renderLegend(){
+  const items = colorBy === 'status'
+    ? Object.values(STATUSES).map(s => `<span><i class="${s.cls}"></i>${s.label}</span>`)
+    : Object.entries(CAT_LABEL).map(([k,l]) => `<span><i style="background:${CAT_COL[k][0]};border-color:${CAT_COL[k][1]}"></i>${l}</span>`).concat(['<span><i style="border-color:#D49A3F;background:repeating-linear-gradient(135deg,#F1D3A4 0 3px,#fff 3px 6px)"></i>Διάλειμμα</span>']);
+  $('#legend-inline').innerHTML = items.join('');
+}
+
+// ---------- Today data (home, badges) ----------
+function todayGroups(){
+  const now = new Date(); const t = ymd(now); const nm = now.getHours()*60 + now.getMinutes();
+  const list = appts.filter(a => a.date === t && realAppt(a)).sort((p,q) => p.start - q.start);
+  return [
+    { title:'Επόμενοι', color:'#2F5486', items:list.filter(a => (a.status === 'booked' || a.status === 'paid') && a.start >= nm), empty:'Κανένα άλλο ραντεβού σήμερα' },
+    { title:'Ήρθαν / σε εξυπηρέτηση', color:'#7F5300', items:list.filter(a => a.status === 'arrived' || a.status === 'chair'), empty:'Κανείς στο κατάστημα' },
+    { title:'Χωρίς προκαταβολή', color:'#8A6D3B', items:list.filter(a => a.status === 'booked' && svc(a.service).deposit > 0), empty:'Όλες πληρωμένες' },
+    { title:'No-show', color:'#A02B2B', items:list.filter(a => a.status === 'noshow'), empty:'Κανένα' }
+  ];
+}
+function renderBadges(){
+  const g = todayGroups();
+  $('#tasks-n').textContent = g[2].items.length + g[3].items.length;
+  $('#tasks-n').hidden = !(g[2].items.length + g[3].items.length);
+  const fresh = appts.filter(a => a.online && a.date >= ymd(new Date()) && (a.status === 'paid' || a.status === 'booked')).sort((p,q) => q.id - p.id).slice(0, 6);
+  $('#bell-n').textContent = Math.min(fresh.length, 9);
+  $('#bell-list').innerHTML = fresh.map(a => `<li><button type="button" data-a="${a.id}"><strong>${esc(cli(a.client).name)}</strong><small>${parseYmd(a.date).getDate()}/${parseYmd(a.date).getMonth()+1} ${fmt(a.start)} · ${esc(svc(a.service).name)}${a.status === 'paid' ? ' · προκαταβολή ✓' : ''}</small></button></li>`).join('') || '<li style="padding:10px">Καμία νέα κράτηση</li>';
+  $('#bell-list').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { $('#bell-pop').classList.remove('show'); goToAppt(Number(b.dataset.a)); });
+}
+$('#bell-btn').onclick = e => { e.stopPropagation(); const p = $('#bell-pop'); const open = p.classList.toggle('show'); $('#bell-btn').setAttribute('aria-expanded', String(open)); };
+document.addEventListener('click', e => { if (!e.target.closest('#bell-pop') && !e.target.closest('#bell-btn')) $('#bell-pop').classList.remove('show'); });
+function goToAppt(id){
+  const a = appts.find(x => x.id === id); if (!a) return;
+  current = parseYmd(a.date); mode = 'day';
+  document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === 'day')));
+  if (currentView !== 'diary') showView('diary');
+  openDrawer(id);
+  $('#grid-scroll').scrollTop = Math.max(0, y(a.start) - 120);
+}
+
+function renderHome(){
+  const now = new Date(); const t = ymd(now);
+  const list = appts.filter(a => a.date === t && realAppt(a));
+  const g = todayGroups();
+  const revenue = list.filter(a => a.status !== 'noshow').reduce((s,a) => s + svc(a.service).price, 0);
+  const deposits = list.filter(a => a.status === 'paid' || a.online).reduce((s,a) => s + svc(a.service).deposit, 0);
+  $('#home-page').innerHTML = `
+    <div class="page-head"><h2>${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}</h2><button class="btn" id="home-diary">Άνοιγμα ημερολογίου →</button></div>
+    ${!hours[now.getDay()].open ? '<div class="card home-card"><p style="margin:0">Το κατάστημα είναι κλειστό σήμερα.</p></div>' : `
+    <div class="kpis">
+      <div class="card kpi"><b>${list.length}</b><span>Ραντεβού σήμερα</span></div>
+      <div class="card kpi"><b>€${revenue}</b><span>Αναμενόμενα έσοδα</span></div>
+      <div class="card kpi"><b>€${deposits}</b><span>Προκαταβολές online</span></div>
+      <div class="card kpi"><b>${g[3].items.length}</b><span>No-show</span></div>
+    </div>
+    <div class="home-grid">${g.map(gr => `<div class="card home-card"><h3><span class="dot" style="background:${gr.color};width:9px;height:9px;border-radius:50%;display:inline-block"></span>${gr.title}<span class="count-pill">${gr.items.length}</span></h3>
+      ${gr.items.length ? `<ul class="home-list">${gr.items.map(a => `<li><button type="button" data-a="${a.id}"><strong style="min-width:42px">${fmt(a.start)}</strong><span>${esc(cli(a.client).name)}<br><small class="hint">${esc(svc(a.service).name)} · ${stf(a.staff).name}</small></span></button></li>`).join('')}</ul>` : `<p class="hint" style="margin:0">${gr.empty}</p>`}</div>`).join('')}</div>`}`;
+  $('#home-diary').onclick = () => { current = new Date(); current.setHours(0,0,0,0); showView('diary'); scrollToNow(); };
+  $('#home-page').querySelectorAll('[data-a]').forEach(b => b.onclick = () => goToAppt(Number(b.dataset.a)));
+}
+
+function openDayList(){
+  const list = appts.filter(a => a.date === ymd(current) && realAppt(a)).sort((p,q) => p.start - q.start || p.staff.localeCompare(q.staff));
+  $('#list-title').textContent = `Λίστα ημέρας · ${DAYS[current.getDay()]} ${current.getDate()}/${current.getMonth()+1}`;
+  $('#list-body').innerHTML = list.length ? `<table><thead><tr><th>Ώρα</th><th>Πελάτης</th><th>Τηλέφωνο</th><th>Υπηρεσία</th><th>Με</th><th>Κατάσταση</th></tr></thead><tbody>${list.map(a => `<tr class="click" data-a="${a.id}"><td>${fmt(a.start)}</td><td>${esc(who(a))}</td><td>${isBlock(a) ? '' : esc(cli(a.client).phone)}</td><td>${esc(svc(a.service).name)}</td><td>${stf(a.staff).name}</td><td><span class="pill ${STATUSES[a.status].cls}">${STATUSES[a.status].label}</span></td></tr>`).join('')}</tbody></table>` : '<p style="padding:20px;margin:0">Κανένα ραντεβού.</p>';
+  $('#list-body').querySelectorAll('[data-a]').forEach(r => r.onclick = () => { $('#list-bg').classList.remove('show'); goToAppt(Number(r.dataset.a)); });
+  $('#list-bg').classList.add('show');
+}
+
+// ---------- Drawer ----------
+function openBlockDrawer(a){
+  const s = svc(a.service), d = parseYmd(a.date), dr = $('#drawer');
+  dr.innerHTML = `
+    <header><div><h2>${esc(s.name)}</h2><div class="hint" style="margin-top:4px">${stf(a.staff).name}</div></div><button class="btn btn-icon" id="drawer-close" aria-label="Κλείσιμο">✕</button></header>
+    <div class="body">
+      <dl class="kv"><dt>Ημερομηνία</dt><dd>${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}</dd><dt>Ώρα</dt><dd>${fmt(a.start)} – ${fmt(a.start + a.dur)}</dd><dt>Διάρκεια</dt><dd>${a.dur} λεπτά</dd></dl>
+      <div><p class="section-title"><label for="appt-notes">Σημειώσεις</label></p><textarea id="appt-notes" placeholder="π.χ. γιατρός, εκπαίδευση">${esc(a.notes)}</textarea></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="move-btn">Αλλαγή</button><button class="btn btn-danger" id="del-block">Διαγραφή</button></div>
+    </div>`;
+  dr.classList.add('open');
+  $('#drawer-close').onclick = closeDrawer;
+  $('#appt-notes').onchange = e => { a.notes = e.target.value; renderDiary(); };
+  $('#move-btn').onclick = () => openModal({ edit:a });
+  $('#del-block').onclick = () => { const i = appts.indexOf(a); const copy = { ...a }; appts.splice(i, 1); undoStack.push({ a:copy, before:copy, restore:true }); closeDrawer(); };
+  renderDiary();
+}
+function openDrawer(id){
+  { const _a = appts.find(x => x.id === id); if (_a) noteRecent(_a.client); }
+  selectedId = id;
+  const a = appts.find(x => x.id === id); if (!a) return;
+  if (isBlock(a)) { openBlockDrawer(a); return; }
+  const s = svc(a.service), c = cli(a.client), st = STATUSES[a.status];
+  const d = parseYmd(a.date);
+  const history = appts.filter(x => x.client === c.id && x.id !== a.id).sort((x,y) => (y.date + y.start) > (x.date + x.start) ? 1 : -1).slice(0, 4);
+  const dr = $('#drawer');
+  dr.innerHTML = `
+    <header>
+      <div><h2>${esc(c.name)}</h2><div style="margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill ${st.cls}">${st.label}</span><button type="button" class="back-link" style="margin:0;text-decoration:underline" id="open-record">Καρτέλα πελάτη →</button></div></div>
+      <button class="btn btn-icon" id="drawer-close" aria-label="Κλείσιμο">✕</button>
+    </header>
+    <div class="body">
+      <dl class="kv">
+        <dt>Υπηρεσία</dt><dd>${esc(s.name)}</dd>
+        <dt>Ημερομηνία</dt><dd>${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}</dd>
+        <dt>Ώρα</dt><dd>${fmt(a.start)} – ${fmt(a.start + a.dur)}</dd>
+        <dt>Με</dt><dd>${stf(a.staff).name}</dd>
+        <dt>Τιμή</dt><dd>€${s.price}</dd>
+        <dt>Προκαταβολή</dt><dd>${a.status === 'paid' || (a.online && s.deposit) ? '€' + s.deposit + ' πληρώθηκε online' : 'Καμία'}</dd>
+        <dt>Τηλέφωνο</dt><dd>${esc(c.phone)}</dd>
+        <dt>Κράτηση</dt><dd>${a.online ? 'Από την ιστοσελίδα' : 'Από το κατάστημα'}</dd>
+      </dl>
+      <div>
+        <p class="section-title">Κατάσταση</p>
+        <div class="status-flow">${['arrived','chair','done','noshow'].map(k => `<button type="button" class="btn ${k==='noshow'?'btn-danger':''}" data-status="${k}" aria-pressed="${a.status === k}">${STATUSES[k].label}</button>`).join('')}</div>
+      </div>
+      <div>
+        <p class="section-title"><label for="appt-notes">Σημειώσεις</label></p>
+        <textarea id="appt-notes" placeholder="Χρώμα, σχέδιο, παρατηρήσεις">${esc(a.notes)}</textarea>
+      </div>
+      <div>
+        <p class="section-title">Ιστορικό πελάτη</p>
+        <ul class="history">${history.length ? history.map(h => `<li><span>${parseYmd(h.date).getDate()}/${parseYmd(h.date).getMonth()+1} · ${esc(svc(h.service).name)}</span><span>${STATUSES[h.status].label}</span></li>`).join('') : '<li>Πρώτη επίσκεψη</li>'}</ul>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="move-btn">Αλλαγή ώρας</button>
+        <button class="btn btn-danger" id="cancel-btn">Ακύρωση ραντεβού</button>
+      </div>
+    </div>`;
+  dr.classList.add('open');
+  $('#drawer-close').onclick = closeDrawer;
+  dr.querySelectorAll('[data-status]').forEach(b => b.onclick = () => { a.status = b.dataset.status; renderDiary(); openDrawer(a.id); toast('Η κατάσταση άλλαξε σε: ' + STATUSES[a.status].label); });
+  $('#appt-notes').onchange = e => { a.notes = e.target.value; toast('Οι σημειώσεις αποθηκεύτηκαν'); };
+  $('#cancel-btn').onclick = () => {
+    a.status = 'cancelled'; closeDrawer(); renderDiary();
+    toast(a.status === 'paid' ? 'Ακυρώθηκε · η προκαταβολή επιστρέφεται μέσω Stripe' : 'Το ραντεβού ακυρώθηκε');
+  };
+  $('#move-btn').onclick = () => openModal({ edit:a });
+  $('#open-record').onclick = () => { $('#drawer').classList.remove('open'); selectedId = null; openClient(c.id); };
+  renderDiary();
+}
+function closeDrawer(){ selectedId = null; $('#drawer').classList.remove('open'); renderDiary(); }
+// ---------- Booking form ----------
+const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let editing = null;
+const recentClients = [];            // most recent first: clients you opened or whose appointment you looked at
+let recentIdx = -1;
+function noteRecent(id){ if (!id || !cli(id)) return; const i = recentClients.indexOf(id); if (i > -1) recentClients.splice(i, 1); recentClients.unshift(id); if (recentClients.length > 8) recentClients.pop(); }
+
+function fillTimes(dateStr, keep){
+  const sel = $('#f-time'); sel.innerHTML = '';
+  for (let m = DAY_START; m < DAY_END; m += 5) sel.insertAdjacentHTML('beforeend', `<option value="${m}">${fmt(m)}</option>`);
+  if (keep != null && keep !== '') sel.value = keep;
+}
+function fillDur(keep){
+  const sel = $('#f-dur'); sel.innerHTML = '';
+  for (let m = 5; m <= 480; m += 5) sel.insertAdjacentHTML('beforeend', `<option value="${m}">${m < 60 ? m + ' λεπτά' : Math.floor(m/60) + ' ώ' + (m % 60 ? ' ' + (m % 60) + '′' : '')}</option>`);
+  if (keep != null) sel.value = keep;
+}
+function bkBlockMode(){
+  const blk = !!SPECIAL[$('#f-service').value];
+  $('#bk').classList.toggle('blockmode', blk);
+  if (blk) { hideResults(); $('#new-client-fields').hidden = true; }
+}
+function bkHeader(){
+  bkBlockMode();
+  const date = $('#f-date').value, t = Number($('#f-time').value), dur = Number($('#f-dur').value), s = svc($('#f-service').value);
+  const d = date ? parseYmd(date) : null;
+  $('#modal-title').textContent = d && $('#f-time').value ? `${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} στις ${fmt(t)} για ${dur} λεπτά` : 'Νέο ραντεβού';
+  $('#bk-sub').textContent = s ? s.name : '';
+}
+function setClient(id){
+  const c = id && cli(id);
+  $('#f-client').value = c ? id : '';
+  $('#bk-chosen').hidden = !c; $('#bk-search').hidden = !!c;
+  $('#bk-chosen-txt').innerHTML = c ? `${esc(c.name)} <span class="muted" style="font-weight:400">· ${esc(c.phone)}</span>${c.alert ? ` <span class="alert-chip">⚠ ${esc(c.alert)}</span>` : ''}` : '';
+  const av = $('#bk-avatar'); av.textContent = c ? c.name.split(' ').map(w => w[0]).join('').slice(0,2) : ''; av.classList.toggle('has', !!c);
+  $('#new-client-fields').hidden = true;
+  hideResults();
+  if (c && !editing) {
+    // suggest the client's usual service and staff member
+    const last = appts.filter(a => a.client === c.id && a.status === 'done').sort((p,q) => q.date.localeCompare(p.date))[0];
+    if (last && !$('#bk').dataset.serviceSet) { $('#f-service').value = last.service; bkHeader(); }
+  }
+}
+function hideResults(){ $('#bk-results').hidden = true; $('#bk-search').setAttribute('aria-expanded', 'false'); }
+function showResults(list, title){
+  const ul = $('#bk-results');
+  ul.innerHTML = (title ? `<li class="hdr">${title}</li>` : '') + (list.length ? list.map(c => `<li><button type="button" role="option" data-pick="${c.id}">${esc(c.name)}<small>${esc(c.phone)}${c.alert ? ' · ⚠ ' + esc(c.alert) : ''}</small></button></li>`).join('') : '<li class="hdr">Κανένα αποτέλεσμα</li>');
+  ul.hidden = false; $('#bk-search').setAttribute('aria-expanded', 'true');
+  ul.querySelectorAll('[data-pick]').forEach(b => b.onmousedown = ev => { ev.preventDefault(); setClient(b.dataset.pick); $('#f-service').focus(); });
+}
+function searchClients(q){
+  q = norm(q.trim());
+  if (!q) { recentClients.length ? showResults(recentClients.map(cli).filter(Boolean), 'Πρόσφατοι πελάτες') : hideResults(); return; }
+  const digitsQ = q.replace(/\D/g, '');
+  showResults(clients.filter(c => norm(c.name).includes(q) || (digitsQ && c.phone.includes(digitsQ))).slice(0, 8));
+}
+$('#bk-search').addEventListener('input', e => searchClients(e.target.value));
+$('#bk-search').addEventListener('focus', e => searchClients(e.target.value));
+$('#bk-search').addEventListener('blur', () => setTimeout(hideResults, 120));
+$('#bk-search').addEventListener('keydown', e => {
+  const items = [...$('#bk-results').querySelectorAll('[data-pick]')]; if (!items.length) return;
+  let i = items.findIndex(x => x.classList.contains('active'));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); i = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length; items.forEach((x,k) => x.classList.toggle('active', k === i)); }
+  else if (e.key === 'Enter') { e.preventDefault(); setClient((items[i] || items[0]).dataset.pick); $('#f-service').focus(); }
+});
+$('#bk-find').onclick = () => { setClient(''); $('#bk-search').focus(); };
+$('#bk-change').onclick = () => { setClient(''); $('#bk-search').value = ''; $('#bk-search').focus(); };
+$('#bk-recent').onclick = () => {
+  if (!recentClients.length) { toast('Δεν έχετε ανοίξει ακόμα κάποιον πελάτη'); return; }
+  recentIdx = (recentIdx + 1) % recentClients.length;
+  setClient(recentClients[recentIdx]);
+  toast(recentIdx === 0 ? `Τελευταίος πελάτης: ${cli(recentClients[0]).name}` : `Προηγούμενος (${recentIdx + 1}/${recentClients.length}): ${cli(recentClients[recentIdx]).name}`);
+};
+$('#bk-add').onclick = () => {
+  setClient(''); $('#f-client').value = '__new'; $('#bk-search').hidden = true;
+  $('#bk-chosen').hidden = false; $('#bk-chosen-txt').textContent = 'Νέος πελάτης';
+  $('#new-client-fields').hidden = false; $('#f-cname').value = $('#bk-search').value; $('#f-cname').focus();
+};
+$('#f-service').onchange = () => { $('#bk').dataset.serviceSet = '1'; bkHeader(); };
+$('#f-dur').onchange = bkHeader; $('#f-time').onchange = bkHeader;
+$('#f-date').onchange = () => { fillTimes($('#f-date').value, $('#f-time').value); bkHeader(); };
+
+function openModal(opts){
+  editing = opts.edit || null;
+  recentIdx = -1;
+  const bk = $('#bk'); delete bk.dataset.serviceSet;
+  $('#f-service').innerHTML = services.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('') + '<optgroup label="Χωρίς πελάτη"><option value="brk">Διάλειμμα</option><option value="lv">Άδεια</option><option value="oth">Άλλο (κλείσιμο ώρας)</option></optgroup>';
+  $('#f-staff').innerHTML = staff.filter(s => s.active || (opts.edit && opts.edit.staff === s.id)).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  const date = editing ? editing.date : opts.date || ymd(current);
+  $('#f-date').value = date;
+  fillTimes(date, editing ? editing.start : opts.start ?? '');
+  $('#f-staff').value = editing ? editing.staff : opts.staff || staff[0].id;
+  const service = editing ? editing.service : (opts.service || services[0].id);
+  $('#f-service').value = service; if (opts.service) bk.dataset.serviceSet = '1';
+  fillDur(editing ? editing.dur : 5); // new appointments start at 5 minutes
+  $('#f-status').value = editing && ['booked','paid','arrived'].includes(editing.status) ? editing.status : 'booked';
+  $('#f-short').value = editing && editing.shortNotice ? 'yes' : 'no';
+  $('#f-notes').value = editing ? editing.notes : '';
+  $('#bk-search').value = ''; $('#f-cname').value = ''; $('#f-cphone').value = '';
+  setClient(editing ? editing.client : (opts.client && opts.client !== '__new' ? opts.client : ''));
+  if (opts.client === '__new') $('#bk-add').click();
+  $('#form-err').classList.remove('show');
+  bkHeader();
+  const bg = $('#modal-bg'); bg.classList.add('show');
+  // place next to the clicked slot, otherwise centred
+  const w = bk.offsetWidth, h = bk.offsetHeight, vw = innerWidth, vh = innerHeight;
+  let left, top;
+  if (opts.anchor) {
+    left = opts.anchor.x + 16; if (left + w > vw - 8) left = opts.anchor.x - w - 16; left = Math.max(8, left);
+    top = Math.min(Math.max(8, opts.anchor.y - 80), Math.max(8, vh - h - 8));
+  } else { left = Math.max(8, (vw - w) / 2); top = Math.max(8, (vh - h) / 2); }
+  bk.style.left = left + 'px'; bk.style.top = top + 'px';
+  setTimeout(() => (editing ? $('#f-time') : ($('#f-client').value ? $('#f-service') : $('#bk-search'))).focus(), 30);
+}
+function closeModal(){ $('#modal-bg').classList.remove('show'); hideResults(); editing = null; }
+$('#modal-close').onclick = closeModal; $('#modal-cancel').onclick = closeModal;
+$('#modal-bg').addEventListener('mousedown', e => { if (e.target.id === 'modal-bg') closeModal(); });
+$('#new-btn').onclick = () => openModal({});
+$('#appt-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = $('#form-err'); const fail = m => { err.textContent = m; err.classList.add('show'); };
+  const date = $('#f-date').value, start = Number($('#f-time').value), staffId = $('#f-staff').value, s = svc($('#f-service').value), dur = Number($('#f-dur').value);
+  let clientId = $('#f-client').value;
+  if (SPECIAL[s.id]) clientId = null;
+  else if (!clientId || clientId === '') { fail('Επιλέξτε πελάτη (αναζήτηση, ↻ για τον τελευταίο ή + για νέο).'); $('#bk-search').hidden = false; $('#bk-search').focus(); return; }
+  if (!date || !$('#f-time').value) return fail('Επιλέξτε ημερομηνία και ώρα.');
+  if (clientId === '__new' && !SPECIAL[s.id]) {
+    const name = $('#f-cname').value.trim(), phone = $('#f-cphone').value.replace(/\D/g, '');
+    if (!name || phone.length < 10) return fail('Συμπληρώστε όνομα και κινητό (10 ψηφία) του νέου πελάτη.');
+    const dup = clients.find(c => c.phone.endsWith(phone.slice(-10)));
+    if (dup) { setClient(dup.id); return fail(`Υπάρχει ήδη: ${dup.name}. Επιλέχθηκε αυτόματα, πατήστε ξανά Αποθήκευση.`); }
+    clientId = 'c' + Date.now(); clients.unshift({ id:clientId, added:Date.now(), name, phone, email:'', notes:'', alert:'', account:false, waiting:false, blocked:false, balance:0 });
+  }
+  const fields = { date, start, staff:staffId, service:s.id, dur, client:clientId, status:SPECIAL[s.id] ? 'booked' : $('#f-status').value, notes:$('#f-notes').value, shortNotice:$('#f-short').value === 'yes' };
+  let id;
+  if (editing) { Object.assign(editing, fields); id = editing.id; }
+  else { id = nextId++; appts.push({ id, ...fields, online:false }); }
+  noteRecent(clientId);
+  closeModal();
+  current = parseYmd(date); syncCal();
+  if (!$('#view-diary').classList.contains('active')) showView('diary');
+  renderDiary(); openDrawer(id);
+});
+
+// ---------- Search ----------
+$('#search').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase(); const box = $('#search-results');
+  if (!q) { box.classList.remove('show'); return; }
+  const found = clients.filter(c => norm(c.name).includes(norm(q)) || c.phone.includes(q)).slice(0, 8);
+  box.innerHTML = found.length ? found.map(c => {
+    const next = appts.filter(a => a.client === c.id && a.date >= ymd(new Date())).sort((x,y) => x.date.localeCompare(y.date) || x.start - y.start)[0];
+    return `<button type="button" data-c="${c.id}">${esc(c.name)}<small>${esc(c.phone)}${next ? ' · επόμενο: ' + parseYmd(next.date).getDate() + '/' + (parseYmd(next.date).getMonth()+1) + ' ' + fmt(next.start) : ''}</small></button>`;
+  }).join('') : '<button type="button" disabled>Κανένα αποτέλεσμα</button>';
+  box.classList.add('show');
+  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { box.classList.remove('show'); $('#search').value = ''; $('#search').blur(); openClient(b.dataset.c); });
+});
+document.addEventListener('click', e => { if (!e.target.closest('.search')) $('#search-results').classList.remove('show'); });
+$('#search').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const f = $('#search-results [data-c]'); if (f) f.click(); }
+  if (e.key === 'Escape') { $('#search').value = ''; $('#search-results').classList.remove('show'); $('#search').blur(); e.stopPropagation(); }
+});
+
+// ---------- Clients ----------
+function clientStats(id){
+  const list = appts.filter(a => a.client === id);
+  const past = list.filter(a => a.status === 'done' || a.status === 'noshow').sort((x,y) => y.date.localeCompare(x.date));
+  return { visits:list.filter(a => a.status === 'done').length, last:past[0], noshows:list.filter(a => a.status === 'noshow').length, cancelled:list.filter(a => a.status === 'cancelled').length, list };
+}
+function renderClients(){
+  $('#clients-body').innerHTML = clients.map(c => {
+    const s = clientStats(c.id);
+    return `<tr class="click" data-c="${c.id}" tabindex="0"><td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone)}</td><td>${esc(c.email)}</td><td>${s.visits}</td><td>${s.last ? parseYmd(s.last.date).toLocaleDateString('el-GR') : '—'}</td><td>${s.noshows ? `<span class="pill st-noshow">${s.noshows}</span>` : '0'}</td></tr>`;
+  }).join('');
+  document.querySelectorAll('#clients-body tr').forEach(r => { r.onclick = () => openClient(r.dataset.c); r.onkeydown = e => { if (e.key === 'Enter') openClient(r.dataset.c); }; });
+}
+let recordId = null, recordTab = 'appts', recFilter = 'all';
+const TABS = [['details','Στοιχεία'],['appts','Ραντεβού'],['notes','Σημειώσεις'],['payments','Πληρωμές'],['photos','Φωτογραφίες']];
+const ICON = {
+  info:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>'
+};
+function openClient(id, tab){ noteRecent(id); recordId = id; recordTab = tab || 'appts'; recFilter = 'all'; showView('client'); }
+function daysAgo(dateStr){ return Math.round((new Date().setHours(0,0,0,0) - parseYmd(dateStr)) / 86400000); }
+function agoText(n){ if (n <= 0) return 'σήμερα'; if (n === 1) return 'χθες'; if (n < 31) return `πριν ${n} ημέρες`; const m = Math.round(n / 30); return m === 1 ? 'πριν 1 μήνα' : `πριν ${m} μήνες`; }
+function renderRecord(){
+  const c = cli(recordId); if (!c) { showView('diary'); return; }
+  const s = clientStats(c.id);
+  const initials = c.name.split(' ').map(w => w[0]).join('').slice(0,2);
+  $('#page-title').textContent = c.name;
+  $('#record-head').innerHTML = `
+    <div class="rec2-top">
+      <div class="rec2-avatar" aria-hidden="true">${esc(initials)}</div>
+      <div class="rec2-main">
+        <div class="rec2-name">
+          <h2>${esc(c.name)}</h2>
+          <span class="meta">${esc(c.phone)}${c.email ? ' · ' + esc(c.email) : ''}</span>
+          ${c.alert ? `<span class="alert-chip" title="Προσοχή">⚠ ${esc(c.alert)}</span>` : ''}
+        </div>
+        <div class="rec2-tabs" role="tablist" aria-label="Καρτέλα πελάτη">${TABS.map(([k,l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${recordTab === k}">${l}</button>`).join('')}</div>
+      </div>
+      <div class="rec2-right">
+        <span class="tag gold">Flora Apostolidou · ${s.list.length ? stf(mostStaff(s.list)).name : '—'}</span>
+        ${c.account ? '<span class="tag">Λογαριασμός online</span>' : '<span class="tag grey">Χωρίς λογαριασμό</span>'}
+        ${c.blocked ? '<span class="tag red">Online κρατήσεις: όχι</span>' : ''}
+        <span class="tag ${c.balance ? 'red' : 'grey'}">€${c.balance.toFixed(2).replace('.', ',')}</span>
+      </div>
+    </div>`;
+  document.querySelectorAll('#record-head [data-tab]').forEach(b => b.onclick = () => { recordTab = b.dataset.tab; renderRecord(); });
+  const body = $('#record-body');
+  ({ details:recDetails, appts:recAppts, notes:recNotes, payments:recPayments, photos:recPhotos })[recordTab](c, s, body);
+}
+function mostStaff(list){ const n = {}; list.forEach(a => n[a.staff] = (n[a.staff] || 0) + 1); return Object.keys(n).sort((p,q) => n[q] - n[p])[0]; }
+
+function recAppts(c, s, body){
+  const done = s.list.filter(a => a.status === 'done').sort((p,q) => q.date.localeCompare(p.date) || q.start - p.start);
+  const upcoming = s.list.filter(a => live(a) && a.date >= ymd(new Date()) && !['done','noshow'].includes(a.status)).sort((p,q) => p.date.localeCompare(q.date) || p.start - q.start);
+  // reminder banner: refill due ~21 days after last nail service
+  let banner = '';
+  if (c.blocked) banner = `<div class="info-banner red">${ICON.info}<span>Οι <b>online κρατήσεις</b> είναι αποκλεισμένες για αυτόν τον πελάτη.</span></div>`;
+  else if (upcoming.length) banner = `<div class="info-banner">${ICON.info}<span>Επόμενο ραντεβού <b>${parseYmd(upcoming[0].date).toLocaleDateString('el-GR')} στις ${fmt(upcoming[0].start)}</b>${done[0] ? `. Τελευταία επίσκεψη <b>${agoText(daysAgo(done[0].date))}</b>` : ''}.</span></div>`;
+  else if (done[0]) { const n = daysAgo(done[0].date); banner = `<div class="info-banner ${n > 21 ? 'warn' : ''}">${ICON.info}<span>${n > 21 ? `Χρειάζεται ανανέωση εδώ και <b>${n - 21} ημέρες</b>. ` : ''}Τελευταία επίσκεψη <b>${agoText(n)}</b> (${esc(svc(done[0].service).name)}).</span></div>`; }
+  else banner = `<div class="info-banner">${ICON.info}<span>Νέος πελάτης, χωρίς επισκέψεις ακόμα.</span></div>`;
+
+  const arr = done.filter(a => a.early != null);
+  const avg = arr.length ? Math.round(arr.reduce((t,a) => t + a.early, 0) / arr.length) : null;
+  const avgTxt = avg == null ? '<span class="muted">Χωρίς στοιχεία άφιξης</span>' : avg >= 0 ? `<span class="early">Συνήθως έρχεται <b>${avg} λεπτά νωρίτερα</b></span>` : `<span class="early late">Συνήθως έρχεται <b>${-avg} λεπτά αργότερα</b></span>`;
+
+  const statusOpts = [['all','Όλες οι καταστάσεις'],['upcoming','Επερχόμενα'],['done','Ολοκληρωμένα'],['cancelled','Ακυρωμένα'],['noshow','Δεν ήρθε']];
+  let rows = [...s.list].sort((p,q) => q.date.localeCompare(p.date) || q.start - p.start);
+  if (recFilter === 'upcoming') rows = upcoming;
+  else if (recFilter !== 'all') rows = rows.filter(a => a.status === recFilter);
+
+  body.innerHTML = `
+    <div class="rec2-titlebar">
+      <h3>Ραντεβού</h3>
+      <button class="btn ${c.waiting ? 'on' : ''}" id="r-wait" aria-pressed="${c.waiting}">${c.waiting ? '✓ Στη λίστα αναμονής' : '+ Λίστα αναμονής'}</button>
+      <button class="btn ${c.blocked ? 'on' : ''}" id="r-block" aria-pressed="${c.blocked}">${c.blocked ? 'Επιτρέπονται online κρατήσεις' : 'Αποκλεισμός online κρατήσεων'}</button>
+      <div class="split">
+        <button class="btn" id="r-new">Νέο ραντεβού</button>
+        <button class="btn" id="r-more" aria-label="Περισσότερες επιλογές" aria-expanded="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:2"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="split-menu" id="r-menu">
+          <button type="button" id="r-repeat" ${done[0] ? '' : 'disabled'}>Επανάληψη τελευταίας υπηρεσίας${done[0] ? ` (${esc(svc(done[0].service).name)})` : ''}</button>
+          <button type="button" id="r-next3">Νέο ραντεβού σε 3 εβδομάδες</button>
+        </div>
+      </div>
+    </div>
+    ${banner}
+    <div class="stats-bar">
+      <div><b>${s.list.length}</b> ραντεβού</div>
+      <div><b>${s.visits}</b> ολοκληρωμένα</div>
+      <div><b>${s.cancelled}</b> ακυρωμένα</div>
+      <div><b>${s.noshows}</b> δεν ήρθε</div>
+      <div>${avgTxt}</div>
+    </div>
+    <div class="sec-title"><h3>Κλεισμένα ραντεβού</h3>
+      <label class="vh" for="r-filter">Φίλτρο κατάστασης</label>
+      <select class="filter-select" id="r-filter">${statusOpts.map(([k,l]) => `<option value="${k}" ${recFilter === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    </div>
+    <div class="appt-table"><table>
+      <thead><tr><th>Πότε</th><th>Διάρκεια</th><th>Με</th><th>Υπηρεσία</th><th>Σημειώσεις</th><th>Προκαταβολή</th><th>Άφιξη</th><th>Κατάσταση</th><th><span class="vh">Ενέργειες</span></th></tr></thead>
+      <tbody>${rows.length ? rows.map(a => {
+        const v = svc(a.service), st = stf(a.staff), d = parseYmd(a.date);
+        const dep = (a.status === 'paid' || (a.online && v.deposit && a.status !== 'booked')) ? `€${v.deposit}` : (v.deposit ? '<span class="muted">—</span>' : '<span class="muted">Δεν απαιτείται</span>');
+        const arrive = a.early == null ? '<span class="muted">—</span>' : a.early >= 0 ? `<span style="color:#256B3E">${a.early} λεπτά<br>νωρίτερα</span>` : `<span style="color:#8A5A00">${-a.early} λεπτά<br>αργότερα</span>`;
+        return `<tr>
+          <td><button type="button" class="when-link" data-go="${a.id}">${DAYS_S[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)} στις ${fmt(a.start)}</button><span class="when-sub">${a.online ? 'Online κράτηση' : 'Κατάστημα'}</span></td>
+          <td>${a.dur} λεπτά</td>
+          <td><span class="prac"><i style="background:${st.color}" aria-hidden="true">${st.name[0]}</i>${st.name}</span></td>
+          <td>${esc(v.name)}</td>
+          <td>${a.notes ? `<span class="ital">${esc(a.notes)}</span>` : '<span class="muted">—</span>'}</td>
+          <td>${dep}</td>
+          <td>${arrive}</td>
+          <td><label class="vh" for="ss-${a.id}">Κατάσταση</label><select id="ss-${a.id}" class="status-select ss-${a.status}" data-ss="${a.id}">${Object.entries(STATUSES).map(([k,x]) => `<option value="${k}" ${a.status === k ? 'selected' : ''}>${x.label}</option>`).join('')}</select></td>
+          <td><div class="row-actions">
+            <button type="button" data-copy="${a.id}" title="Νέο ραντεβού με την ίδια υπηρεσία" aria-label="Νέο ραντεβού με την ίδια υπηρεσία">${ICON.copy}</button>
+            <button type="button" data-edit="${a.id}" title="Αλλαγή ραντεβού" aria-label="Αλλαγή ραντεβού">${ICON.edit}</button>
+          </div></td></tr>`;
+      }).join('') : '<tr class="empty-row"><td colspan="9">Κανένα ραντεβού με αυτό το φίλτρο</td></tr>'}</tbody>
+    </table></div>`;
+
+  $('#r-wait').onclick = () => { c.waiting = !c.waiting; toast(c.waiting ? 'Προστέθηκε στη λίστα αναμονής' : 'Αφαιρέθηκε από τη λίστα αναμονής'); renderRecord(); };
+  $('#r-block').onclick = () => { c.blocked = !c.blocked; toast(c.blocked ? 'Οι online κρατήσεις αποκλείστηκαν' : 'Οι online κρατήσεις επιτρέπονται'); renderRecord(); };
+  $('#r-new').onclick = () => openModal({ client:c.id });
+  $('#r-more').onclick = e => { e.stopPropagation(); const m = $('#r-menu'); const o = m.classList.toggle('show'); $('#r-more').setAttribute('aria-expanded', String(o)); };
+  $('#r-repeat').onclick = () => { $('#r-menu').classList.remove('show'); openModal({ client:c.id, service:done[0].service, staff:done[0].staff }); };
+  $('#r-next3').onclick = () => { $('#r-menu').classList.remove('show'); openModal({ client:c.id, date:ymd(addDays(new Date(), 21)) }); };
+  $('#r-filter').onchange = e => { recFilter = e.target.value; renderRecord(); };
+  body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goToAppt(Number(b.dataset.go)));
+  body.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openModal({ edit:appts.find(a => a.id === Number(b.dataset.edit)) }));
+  body.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const a = appts.find(x => x.id === Number(b.dataset.copy)); openModal({ client:c.id, service:a.service, staff:a.staff }); });
+  body.querySelectorAll('[data-ss]').forEach(sel => sel.onchange = () => { const a = appts.find(x => x.id === Number(sel.dataset.ss)); a.status = sel.value; toast('Κατάσταση: ' + STATUSES[a.status].label); renderRecord(); });
+}
+document.addEventListener('click', e => { const m = document.getElementById('r-menu'); if (m && !e.target.closest('.split')) m.classList.remove('show'); });
+
+function recDetails(c, s, body){
+  body.innerHTML = `<div class="card ov-card" style="max-width:680px;display:flex;flex-direction:column;gap:12px">
+    <div class="row2"><div class="field"><label for="rec-name">Ονοματεπώνυμο</label><input id="rec-name" value="${esc(c.name)}"></div><div class="field"><label for="rec-phone">Τηλέφωνο</label><input id="rec-phone" type="tel" value="${esc(c.phone)}"></div></div>
+    <div class="field"><label for="rec-email">Email</label><input id="rec-email" type="email" value="${esc(c.email)}"></div>
+    <div class="field"><label for="rec-alert">Προειδοποίηση (εμφανίζεται πάντα στην κορυφή)</label><input id="rec-alert" value="${esc(c.alert)}" placeholder="π.χ. αλλεργία, ευαίσθητο δέρμα"></div>
+    <div><button class="btn btn-primary" id="rec-save">Αποθήκευση</button></div></div>`;
+  $('#rec-save').onclick = () => { c.name = $('#rec-name').value.trim() || c.name; c.phone = $('#rec-phone').value.trim(); c.email = $('#rec-email').value.trim(); c.alert = $('#rec-alert').value.trim(); toast('Τα στοιχεία αποθηκεύτηκαν'); renderRecord(); };
+}
+function recNotes(c, s, body){
+  const withNotes = s.list.filter(a => a.notes).sort((p,q) => q.date.localeCompare(p.date));
+  body.innerHTML = `<div class="card ov-card" style="max-width:760px;display:flex;flex-direction:column;gap:12px">
+    <div class="field"><label for="rec-notes">Σημειώσεις πελάτη (αγαπημένα χρώματα, σχήμα, προτιμήσεις)</label><textarea id="rec-notes" style="min-height:140px">${esc(c.notes)}</textarea></div>
+    <div><button class="btn btn-primary" id="rec-save">Αποθήκευση</button></div></div>
+    <div class="card ov-card" style="max-width:760px"><h3 style="margin:0 0 10px;font-size:14px">Σημειώσεις από ραντεβού</h3><ul class="history">${withNotes.map(a => `<li><span>${parseYmd(a.date).toLocaleDateString('el-GR')} · ${esc(a.notes)}</span><span>${stf(a.staff).name}</span></li>`).join('') || '<li>Καμία</li>'}</ul></div>`;
+  $('#rec-save').onclick = () => { c.notes = $('#rec-notes').value; toast('Οι σημειώσεις αποθηκεύτηκαν'); };
+}
+function recPayments(c, s, body){
+  const pays = s.list.filter(a => a.status === 'done' || a.status === 'paid' || (a.online && svc(a.service).deposit && live(a))).sort((p,q) => q.date.localeCompare(p.date));
+  const line = a => { const v = svc(a.service); const dep = (a.online || a.status === 'paid') ? v.deposit : 0; return `<tr><td>${parseYmd(a.date).toLocaleDateString('el-GR')}</td><td>${esc(v.name)}</td><td>${dep ? '€' + dep + ' online' : '—'}</td><td>${a.status === 'done' ? '€' + (v.price - dep) + ' στο κατάστημα' : 'Εκκρεμεί'}</td><td><strong>€${a.status === 'done' ? v.price : dep}</strong></td></tr>`; };
+  body.innerHTML = `<div class="appt-table"><table style="min-width:700px"><thead><tr><th>Ημερομηνία</th><th>Υπηρεσία</th><th>Προκαταβολή</th><th>Υπόλοιπο</th><th>Πληρώθηκε</th></tr></thead><tbody>${pays.map(line).join('') || '<tr class="empty-row"><td colspan="5">Καμία πληρωμή</td></tr>'}</tbody></table></div><p class="hint" style="margin:0">Οι online προκαταβολές έρχονται από το Stripe.</p>`;
+}
+function recPhotos(c, s, body){
+  c.photos = c.photos || [];
+  body.innerHTML = `<p class="hint" style="margin:0">Φωτογραφίες της δουλειάς για αυτόν τον πελάτη (πριν / μετά). Δεν εμφανίζονται στην ιστοσελίδα.</p><div class="card"><div class="gallery-grid">${c.photos.map((p,i) => `<div class="g-tile"><img src="${p.src}" alt="${esc(p.label)}"><button type="button" data-p="${i}" aria-label="Διαγραφή φωτογραφίας">✕</button></div>`).join('')}<label class="upload"><input type="file" accept="image/*" multiple hidden id="rec-photo"><span>+ Προσθήκη<br>φωτογραφίας</span></label></div></div>`;
+  body.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { c.photos.splice(Number(b.dataset.p), 1); renderRecord(); });
+  $('#rec-photo').onchange = e => { [...e.target.files].forEach(f => c.photos.unshift({ src:URL.createObjectURL(f), label:f.name })); renderRecord(); toast('Η φωτογραφία προστέθηκε'); };
+}
+
+// ---------- New client registration ----------
+let ncNext = 'record';
+function renderNewClient(){
+  const f = $('#nc-form'); f.reset();
+  f.querySelectorAll('.nc-row.invalid').forEach(r => r.classList.remove('invalid'));
+  $('#nc-dup').classList.remove('show');
+  $('#nc-staff').innerHTML = '<option value="">Καμία προτίμηση</option>' + staff.filter(s => s.active).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  setTimeout(() => $('#nc-first').focus(), 30);
+}
+const digits = v => v.replace(/\D/g, '');
+function findDup(){
+  const m = digits($('#nc-mobile').value);
+  if (m.length < 10) { $('#nc-dup').classList.remove('show'); return null; }
+  const d = clients.find(c => digits(c.phone).endsWith(m.slice(-10)));
+  if (d) { $('#nc-dup-text').innerHTML = `Υπάρχει ήδη πελάτης με αυτό το κινητό: <b>${esc(d.name)}</b>`; $('#nc-dup').classList.add('show'); $('#nc-dup-open').onclick = () => openClient(d.id); }
+  else $('#nc-dup').classList.remove('show');
+  return d;
+}
+$('#nc-mobile').addEventListener('blur', findDup);
+$('#nc-cancel').onclick = () => showView(recordId && cli(recordId) ? 'client' : 'diary');
+document.querySelectorAll('#nc-form [data-next]').forEach(b => b.addEventListener('click', () => ncNext = b.dataset.next));
+$('#nc-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const rowOf = id => $('#' + id).closest('.nc-row');
+  const checks = [
+    ['nc-first', v => v.trim().length > 0],
+    ['nc-last', v => v.trim().length > 0],
+    ['nc-mobile', v => digits(v).length >= 10]
+  ];
+  let firstBad = null;
+  checks.forEach(([id, ok]) => { const bad = !ok($('#' + id).value); rowOf(id).classList.toggle('invalid', bad); if (bad && !firstBad) firstBad = id; });
+  const em = $('#nc-email').value.trim();
+  const emBad = em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);
+  rowOf('nc-email').classList.toggle('invalid', !!emBad); if (emBad && !firstBad) firstBad = 'nc-email';
+  if (firstBad) { $('#' + firstBad).focus(); toast('Ελέγξτε τα πεδία με κόκκινο'); return; }
+  if (findDup()) { toast('Υπάρχει ήδη πελάτης με αυτό το κινητό'); return; }
+  const first = $('#nc-first').value.trim(), last = $('#nc-last').value.trim();
+  const id = 'c' + Date.now();
+  clients.unshift({
+    added:Date.now(),
+    id, name:`${first} ${last}`, firstName:first, lastName:last, title:$('#nc-title').value, preferred:$('#nc-pref').value.trim(),
+    dob:$('#nc-dob').value, phone:digits($('#nc-mobile').value), phoneCc:$('#nc-mobile-cc').value, home:digits($('#nc-home').value),
+    email:em, address:[$('#nc-addr1').value, $('#nc-addr2').value, $('#nc-area').value, $('#nc-city').value, $('#nc-zip').value].filter(Boolean).join(', '),
+    source:$('#nc-source').value, prefStaff:$('#nc-staff').value, alert:$('#nc-alert').value.trim(), notes:$('#nc-notes').value, legacyId:$('#nc-legacy').value.trim(),
+    consent:$('#nc-consent').value, comms:{ email:$('#nc-c-email').checked, sms:$('#nc-c-sms').checked, viber:$('#nc-c-viber').checked },
+    account:false, invited:$('#nc-account').checked, waiting:false, blocked:false, balance:0
+  });
+  toast(`Ο πελάτης ${first} ${last} καταχωρήθηκε` + ($('#nc-account').checked ? ' · στάλθηκε πρόσκληση' : ''));
+  const next = (e.submitter && e.submitter.dataset.next) || ncNext; ncNext = 'record';
+  if (next === 'book') { openClient(id); openModal({ client:id, staff:$('#nc-staff').value || undefined }); }
+  else openClient(id, 'details');
+});
+
+// ---------- Services ----------
+function renderServices(){
+  $('#services-body').innerHTML = services.map(s => `<tr data-s="${s.id}">
+    <td><input aria-label="Όνομα υπηρεσίας" data-k="name" value="${esc(s.name)}"></td>
+    <td><input aria-label="Διάρκεια" type="number" min="5" step="5" data-k="dur" value="${s.dur}"></td>
+    <td><input aria-label="Τιμή" type="number" min="0" data-k="price" value="${s.price}"></td>
+    <td><input aria-label="Προκαταβολή" type="number" min="0" data-k="deposit" value="${s.deposit}"></td>
+    <td><input aria-label="Διαθέσιμη online" type="checkbox" data-k="online" ${s.online ? 'checked' : ''} style="width:20px;min-height:20px"></td></tr>`).join('');
+  document.querySelectorAll('#services-body input').forEach(i => i.onchange = () => {
+    const s = svc(i.closest('tr').dataset.s), k = i.dataset.k;
+    s[k] = i.type === 'checkbox' ? i.checked : i.type === 'number' ? Number(i.value) : i.value;
+    toast('Η υπηρεσία ενημερώθηκε');
+  });
+}
+$('#add-service-btn').onclick = () => { services.push({ id:'s' + Date.now(), name:'Νέα υπηρεσία', dur:30, price:0, deposit:0, online:false }); renderServices(); };
+
+// ---------- Gallery ----------
+function renderGallery(){
+  const g = $('#gallery-grid');
+  g.innerHTML = gallery.map((p,i) => `<div class="g-tile">${p.src ? `<img src="${p.src}" alt="${esc(p.label)}">` : `<div class="g-empty" style="height:100%">${esc(p.label)}</div>`}<button type="button" data-i="${i}" aria-label="Διαγραφή φωτογραφίας">✕</button></div>`).join('')
+    + `<label class="upload"><input type="file" accept="image/*" multiple hidden id="g-input"><span>+ Ανέβασμα<br>φωτογραφιών</span></label>`;
+  g.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { gallery.splice(Number(b.dataset.i), 1); renderGallery(); toast('Η φωτογραφία αφαιρέθηκε'); });
+  $('#g-input').onchange = e => { [...e.target.files].forEach(f => gallery.unshift({ src:URL.createObjectURL(f), label:f.name })); renderGallery(); toast('Οι φωτογραφίες ανέβηκαν'); };
+}
+
+// ---------- Reviews ----------
+function renderReviews(){
+  const lbl = { pending:'Σε αναμονή', approved:'Εμφανίζεται', hidden:'Κρυφή' };
+  $('#reviews-list').innerHTML = reviews.map(r => `<div class="review"><div><span class="stars" aria-label="${r.stars} αστέρια">${'★'.repeat(r.stars)}</span><div style="margin:4px 0">${esc(r.text)}</div><small class="hint">${esc(r.name)} · ${lbl[r.status]}</small></div>
+    <div style="display:flex;gap:8px">${r.status !== 'approved' ? `<button class="btn btn-primary" data-r="${r.id}" data-a="approved">Έγκριση</button>` : ''}${r.status !== 'hidden' ? `<button class="btn" data-r="${r.id}" data-a="hidden">Απόκρυψη</button>` : ''}</div></div>`).join('');
+  document.querySelectorAll('#reviews-list [data-r]').forEach(b => b.onclick = () => { reviews.find(r => r.id === b.dataset.r).status = b.dataset.a; renderReviews(); toast(b.dataset.a === 'approved' ? 'Η κριτική εμφανίζεται στη σελίδα' : 'Η κριτική κρύφτηκε'); });
+}
+
+// ---------- Settings ----------
+let setTab = 'shop', setStaff = null, setWeek = 'A';
+const ORDER = [1,2,3,4,5,6,0];
+const COLORS = ['#8A6D3B','#2F5486','#6A3D8F','#1F6B57','#9C3556','#B4561F','#3F6E8C','#5E6B4E'];
+const GR_HOLIDAYS = [
+  ['2026-12-25','Χριστούγεννα'],['2026-12-26','Σύναξη της Θεοτόκου'],
+  ['2027-01-01','Πρωτοχρονιά'],['2027-01-06','Θεοφάνεια'],['2027-03-15','Καθαρά Δευτέρα'],['2027-03-25','25η Μαρτίου'],
+  ['2027-04-30','Μεγάλη Παρασκευή'],['2027-05-01','Πρωτομαγιά'],['2027-05-03','Δευτέρα του Πάσχα'],['2027-06-21','Αγίου Πνεύματος'],
+  ['2027-08-15','Δεκαπενταύγουστος'],['2027-10-28','28η Οκτωβρίου'],['2027-12-25','Χριστούγεννα'],['2027-12-26','Σύναξη της Θεοτόκου']
+];
+function saved(){ const el = $('#saved'); el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1400); }
+const mins = (f, t) => Math.max(0, toMin(t) - toMin(f));
+function weekHours(week){ return week.reduce((tot, d) => tot + (d.on ? mins(d.from, d.to) - (d.brFrom && d.brTo ? mins(d.brFrom, d.brTo) : 0) : 0), 0); }
+const hm = m => `${Math.floor(m / 60)}ώ${m % 60 ? ' ' + (m % 60) + '′' : ''}`;
+
+document.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => { setTab = b.dataset.stab; renderSettings(); });
+function renderSettings(){
+  document.querySelectorAll('[data-stab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.stab === setTab)));
+  ({ shop:setShop, staff:setStaffTab, online:setOnline })[setTab]();
+}
+
+// ----- Shop hours + exceptions -----
+function setShop(){
+  const upcoming = exceptions.filter(x => x.date >= ymd(new Date())).sort((p,q) => p.date.localeCompare(q.date));
+  $('#set-body').innerHTML = `
+    <div class="set-card">
+      <h3>Εβδομαδιαίο ωράριο καταστήματος</h3>
+      <p class="desc">Το κανονικό ωράριο κάθε εβδομάδας. Το ωράριο κάθε εργαζόμενης ορίζεται στην καρτέλα «Προσωπικό».</p>
+      <div style="overflow-x:auto"><table class="sched"><thead><tr><th>Ημέρα</th><th>Ανοιχτά</th><th>Από</th><th>Έως</th><th>Ώρες</th></tr></thead><tbody>
+      ${ORDER.map(i => { const h = hours[i]; return `<tr class="${h.open ? '' : 'off'}" data-d="${i}"><td><strong>${DAYS[i]}</strong></td><td><input type="checkbox" data-k="open" aria-label="Ανοιχτά ${DAYS[i]}" ${h.open ? 'checked' : ''}></td><td><input type="time" step="300" data-k="from" aria-label="Από ${DAYS[i]}" value="${h.from}"></td><td><input type="time" step="300" data-k="to" aria-label="Έως ${DAYS[i]}" value="${h.to}"></td><td class="hrs">${h.open ? hm(mins(h.from, h.to)) : 'Κλειστά'}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <div class="tool-row"><button type="button" class="btn" id="shop-to-staff">Εφαρμογή αυτού του ωραρίου σε όλο το προσωπικό</button></div>
+    </div>
+    <div class="set-card">
+      <h3>Αργίες &amp; εξαιρέσεις</h3>
+      <p class="desc">Συγκεκριμένες ημερομηνίες που το κατάστημα είναι κλειστό ή έχει άλλο ωράριο. Υπερισχύουν του εβδομαδιαίου ωραρίου και κλείνουν τις online κρατήσεις.</p>
+      <ul class="ex-list">${upcoming.length ? upcoming.map(x => { const d = parseYmd(x.date); return `<li><span class="when">${DAYS_S[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</span><span>${esc(x.label || '')}</span><span class="what">${x.type === 'closed' ? 'Κλειστά' : `Ωράριο ${x.from}–${x.to}`}</span><button type="button" class="btn btn-danger" data-delx="${x.date}" style="min-height:32px">Διαγραφή</button></li>`; }).join('') : '<li class="what">Καμία εξαίρεση</li>'}</ul>
+      <div class="ex-add">
+        <div class="field"><label for="ex-date">Ημερομηνία</label><input type="date" id="ex-date"></div>
+        <div class="field"><label for="ex-label">Περιγραφή</label><input id="ex-label" placeholder="π.χ. Καλοκαιρινές διακοπές"></div>
+        <div class="field"><label for="ex-type">Τύπος</label><select id="ex-type"><option value="closed">Κλειστά</option><option value="hours">Ειδικό ωράριο</option></select></div>
+        <div class="field" id="ex-hours" hidden><label for="ex-from">Από – Έως</label><div style="display:flex;gap:6px"><input type="time" id="ex-from" value="10:00" step="300"><input type="time" id="ex-to" value="15:00" step="300" aria-label="Έως"></div></div>
+        <div class="field"><label for="ex-days">Για ημέρες</label><input type="number" id="ex-days" min="1" max="60" value="1" style="width:90px"></div>
+        <button type="button" class="btn btn-primary" id="ex-add">+ Προσθήκη</button>
+      </div>
+      <div class="tool-row"><button type="button" class="btn" id="ex-holidays">+ Επίσημες αργίες (Δεκ 2026 – 2027)</button></div>
+      <p class="hint" style="margin:8px 0 0">Οι κινητές αργίες (Πάσχα, Καθαρά Δευτέρα, Αγίου Πνεύματος) είναι υπολογισμένες για το 2027· ελέγξτε τις πριν τις δημοσιεύσετε.</p>
+    </div>`;
+  document.querySelectorAll('.sched [data-k]').forEach(i => i.onchange = () => { const h = hours[Number(i.closest('tr').dataset.d)]; h[i.dataset.k] = i.type === 'checkbox' ? i.checked : i.value; setShop(); saved(); });
+  $('#shop-to-staff').onclick = () => { staff.forEach(st => ['A','B'].forEach(w => st.sched[w] = st.sched[w].map((d, i) => day(hours[i].open, hours[i].from, hours[i].to, d.brFrom, d.brTo)))); saved(); toast('Το ωράριο εφαρμόστηκε σε όλο το προσωπικό'); };
+  $('#ex-type').onchange = () => $('#ex-hours').hidden = $('#ex-type').value !== 'hours';
+  $('#ex-add').onclick = () => {
+    const d0 = $('#ex-date').value; if (!d0) { $('#ex-date').focus(); return; }
+    const n = Math.max(1, Math.min(60, Number($('#ex-days').value) || 1));
+    for (let k = 0; k < n; k++) {
+      const ds = ymd(addDays(parseYmd(d0), k));
+      exceptions = exceptions.filter(x => x.date !== ds);
+      exceptions.push({ date:ds, label:$('#ex-label').value.trim(), type:$('#ex-type').value, from:$('#ex-from').value, to:$('#ex-to').value });
+    }
+    setShop(); saved();
+  };
+  $('#ex-holidays').onclick = () => { let added = 0; GR_HOLIDAYS.forEach(([d, l]) => { if (!exceptions.some(x => x.date === d)) { exceptions.push({ date:d, label:l, type:'closed' }); added++; } }); setShop(); saved(); toast(`Προστέθηκαν ${added} αργίες`); };
+  document.querySelectorAll('[data-delx]').forEach(b => b.onclick = () => { exceptions = exceptions.filter(x => x.date !== b.dataset.delx); setShop(); saved(); });
+}
+
+// ----- Staff + per-person schedules -----
+function setStaffTab(){
+  if (!setStaff || !stf(setStaff)) setStaff = staff[0].id;
+  const st = stf(setStaff);
+  if (st.rota !== 'alternate') setWeek = 'A';
+  const wk = st.sched[setWeek];
+  const thisWeek = weekLetter(new Date()) === 'A' ? 'Α' : 'Β';
+  $('#set-body').innerHTML = `
+    <div class="staff-layout">
+      <div>
+        <div class="staff-list" role="list">${staff.map(s => `<button type="button" class="staff-item" data-st="${s.id}" aria-current="${s.id === setStaff}" role="listitem"><span class="dot" style="background:${s.color}">${esc(s.name[0] || '?')}</span><span>${esc(s.name)}<small>${esc(s.role)}</small></span>${s.active ? '' : '<span class="off-tag">Ανενεργή</span>'}</button>`).join('')}</div>
+        <div class="tool-row"><button type="button" class="btn" id="st-new">+ Νέο μέλος</button></div>
+      </div>
+      <div>
+        <div class="set-card">
+          <h3>Στοιχεία</h3>
+          <div class="form-grid" style="margin-top:10px">
+            <div class="field"><label for="st-name">Όνομα</label><input id="st-name" value="${esc(st.name)}"></div>
+            <div class="field"><label for="st-role">Ρόλος</label><input id="st-role" value="${esc(st.role)}"></div>
+            <div class="field"><label for="st-label">Ετικέτα στο ημερολόγιο</label><input id="st-label" value="${esc(st.label || '')}" placeholder="π.χ. Νύχια · Πεντικιούρ"></div>
+            <div class="field"><span class="lbl-like" style="font-size:12px;font-weight:600;color:var(--ink-2)" id="st-col-l">Χρώμα</span><div class="colors" role="group" aria-labelledby="st-col-l">${COLORS.map(c => `<button type="button" data-col="${c}" style="background:${c}" aria-label="Χρώμα ${c}" aria-pressed="${st.color === c}"></button>`).join('')}</div></div>
+          </div>
+          <div class="tool-row" style="gap:22px">
+            <label class="toggle"><input type="checkbox" id="st-active" ${st.active ? 'checked' : ''}>Ενεργή (εμφανίζεται στο ημερολόγιο)</label>
+            <label class="toggle"><input type="checkbox" id="st-online" ${st.online ? 'checked' : ''}>Δέχεται online κρατήσεις</label>
+          </div>
+        </div>
+        <div class="set-card">
+          <h3>Ωράριο εργασίας</h3>
+          <p class="desc">Οι ώρες που δουλεύει. Εκτός αυτών η στήλη της στο ημερολόγιο είναι γκρι και οι πελάτες δεν μπορούν να κλείσουν online (εσύ μπορείς πάντα).</p>
+          <div class="rota" role="radiogroup" aria-label="Εναλλαγή εβδομάδων">
+            <label class="toggle"><input type="radio" name="rota" value="weekly" ${st.rota !== 'alternate' ? 'checked' : ''}>Ίδιο κάθε εβδομάδα</label>
+            <label class="toggle"><input type="radio" name="rota" value="alternate" ${st.rota === 'alternate' ? 'checked' : ''}>Εναλλάξ: Εβδομάδα Α / Εβδομάδα Β</label>
+          </div>
+          ${st.rota === 'alternate' ? `<div><div class="week-switch" role="group" aria-label="Εβδομάδα"><button type="button" data-wk="A" aria-pressed="${setWeek === 'A'}">Εβδομάδα Α</button><button type="button" data-wk="B" aria-pressed="${setWeek === 'B'}">Εβδομάδα Β</button></div> <span class="hint">Αυτή την εβδομάδα: <b>${thisWeek}</b></span></div>` : ''}
+          <div style="overflow-x:auto"><table class="sched"><thead><tr><th>Ημέρα</th><th>Εργάζεται</th><th>Από</th><th>Έως</th><th>Διάλειμμα από</th><th>έως</th><th>Ώρες</th></tr></thead><tbody>
+          ${ORDER.map(i => { const d = wk[i]; const shopOff = !hours[i].open; return `<tr class="${d.on ? '' : 'off'}" data-d="${i}"><td><strong>${DAYS[i]}</strong>${shopOff ? '<br><small class="hint">κατάστημα κλειστό</small>' : ''}</td><td><input type="checkbox" data-k="on" aria-label="Εργάζεται ${DAYS[i]}" ${d.on ? 'checked' : ''}></td><td><input type="time" step="300" data-k="from" aria-label="Από ${DAYS[i]}" value="${d.from}"></td><td><input type="time" step="300" data-k="to" aria-label="Έως ${DAYS[i]}" value="${d.to}"></td><td><input type="time" step="300" data-k="brFrom" aria-label="Διάλειμμα από ${DAYS[i]}" value="${d.brFrom}"></td><td><input type="time" step="300" data-k="brTo" aria-label="Διάλειμμα έως ${DAYS[i]}" value="${d.brTo}"></td><td class="hrs">${d.on ? hm(mins(d.from, d.to) - (d.brFrom && d.brTo ? mins(d.brFrom, d.brTo) : 0)) : 'Ρεπό'}</td></tr>`; }).join('')}
+          </tbody></table></div>
+          <p class="hint" style="margin:8px 0 0">Σύνολο ${st.rota === 'alternate' ? 'Εβδ. ' + (setWeek === 'A' ? 'Α' : 'Β') : 'εβδομάδας'}: <b>${hm(weekHours(wk))}</b></p>
+          <div class="tool-row">
+            <button type="button" class="btn" id="cp-tue">Αντιγραφή Τρίτης σε Τετ–Παρ</button>
+            <button type="button" class="btn" id="cp-shop">Ίδιο με το ωράριο καταστήματος</button>
+            ${st.rota === 'alternate' ? `<button type="button" class="btn" id="cp-ab">Αντιγραφή Εβδ. ${setWeek === 'A' ? 'Α → Β' : 'Β → Α'}</button>` : ''}
+          </div>
+          <p class="hint" style="margin:10px 0 0">Για άδεια ή μία μέρα εκτός, κλείσε «Άδεια» ή «Άλλο» από το ημερολόγιο.</p>
+        </div>
+        <div class="set-card">
+          <h3>Υπηρεσίες που κάνει</h3>
+          <p class="desc">Μόνο αυτές μπορούν να κλείσουν online οι πελάτες μαζί της.</p>
+          <div class="svc-checks">${services.map(v => `<label class="toggle"><input type="checkbox" data-svc="${v.id}" ${st.services.includes(v.id) ? 'checked' : ''}>${esc(v.name)}</label>`).join('')}</div>
+        </div>
+      </div>
+    </div>`;
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { setStaff = b.dataset.st; setWeek = 'A'; setStaffTab(); });
+  const bind = (id, key, after) => $(id).onchange = e => { st[key] = e.target.type === 'checkbox' ? e.target.checked : e.target.value.trim() || st[key]; saved(); if (after) setStaffTab(); };
+  bind('#st-name', 'name', true); bind('#st-role', 'role', true); bind('#st-label', 'label'); bind('#st-active', 'active', true); bind('#st-online', 'online');
+  document.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { st.color = b.dataset.col; saved(); setStaffTab(); });
+  document.querySelectorAll('[name="rota"]').forEach(r => r.onchange = () => { st.rota = r.value; if (r.value === 'alternate') st.sched.B = st.sched.A.map(d => ({ ...d })); setWeek = 'A'; saved(); setStaffTab(); });
+  document.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { setWeek = b.dataset.wk; setStaffTab(); });
+  document.querySelectorAll('.sched [data-k]').forEach(i => i.onchange = () => { const d = wk[Number(i.closest('tr').dataset.d)]; d[i.dataset.k] = i.type === 'checkbox' ? i.checked : i.value; saved(); setStaffTab(); });
+  document.querySelectorAll('[data-svc]').forEach(c => c.onchange = () => { st.services = c.checked ? [...new Set([...st.services, c.dataset.svc])] : st.services.filter(x => x !== c.dataset.svc); saved(); });
+  $('#cp-tue').onclick = () => { [3,4,5].forEach(i => wk[i] = { ...wk[2] }); saved(); setStaffTab(); };
+  $('#cp-shop').onclick = () => { st.sched[setWeek] = wk.map((d, i) => day(hours[i].open, hours[i].from, hours[i].to, d.brFrom, d.brTo)); saved(); setStaffTab(); };
+  if ($('#cp-ab')) $('#cp-ab').onclick = () => { const other = setWeek === 'A' ? 'B' : 'A'; st.sched[other] = wk.map(d => ({ ...d })); saved(); toast(`Αντιγράφηκε στην Εβδομάδα ${other === 'A' ? 'Α' : 'Β'}`); };
+  $('#st-new').onclick = () => {
+    const id = 'st' + Date.now();
+    staff.push({ id, name:'Νέο μέλος', role:'Nail artist', color:COLORS[staff.length % COLORS.length], label:'Νύχια', active:true, online:true, services:ALL_SVC(), rota:'weekly', sched:{ A:weekFromShop(), B:weekFromShop() } });
+    setStaff = id; setStaffTab(); saved(); setTimeout(() => { const n = $('#st-name'); if (n) { n.focus(); n.select(); } }, 0);
+  };
+}
+
+// ----- Online booking rules -----
+function setOnline(){
+  const r = onlineRules;
+  $('#set-body').innerHTML = `
+    <div class="set-card">
+      <h3>Κανόνες online κρατήσεων</h3>
+      <p class="desc">Ισχύουν μόνο για τους πελάτες στην ιστοσελίδα. Εσύ στο ημερολόγιο μπορείς να κλείσεις οτιδήποτε.</p>
+      <div class="online-grid">
+        <div class="field"><label for="on-ahead">Μέχρι πόσες ημέρες μπροστά</label><input type="number" id="on-ahead" min="1" max="365" value="${r.ahead}"><small>π.χ. 60 = έως 2 μήνες μπροστά</small></div>
+        <div class="field"><label for="on-notice">Ελάχιστη προειδοποίηση (ώρες)</label><input type="number" id="on-notice" min="0" max="72" value="${r.notice}"><small>Δεν κλείνουν για τις επόμενες ${r.notice} ώρες</small></div>
+        <div class="field"><label for="on-slot">Διαθέσιμες ώρες ανά</label><select id="on-slot">${[5,10,15,20,30,60].map(m => `<option value="${m}" ${r.slot === m ? 'selected' : ''}>${m} λεπτά</option>`).join('')}</select><small>Πώς εμφανίζονται οι ώρες στον πελάτη</small></div>
+        <div class="field"><label for="on-cancel">Ακύρωση με επιστροφή προκαταβολής έως</label><input type="number" id="on-cancel" min="0" max="168" value="${r.cancel}"><small>ώρες πριν το ραντεβού</small></div>
+      </div>
+      <div class="tool-row"><label class="toggle"><input type="checkbox" id="on-auto" ${r.autoConfirm ? 'checked' : ''}>Αυτόματη επιβεβαίωση (χωρίς έγκριση από εμένα)</label></div>
+    </div>`;
+  [['#on-ahead','ahead'],['#on-notice','notice'],['#on-cancel','cancel'],['#on-slot','slot']].forEach(([id, k]) => $(id).onchange = e => { r[k] = Number(e.target.value); saved(); setOnline(); });
+  $('#on-auto').onchange = e => { r.autoConfirm = e.target.checked; saved(); };
+}
+
+// ---------- Clients pop-up ----------
+// Shows only the 10 most recently added clients. Search looks through everyone.
+// In the real app: recent = "order by created_at desc limit 10", search = a server query (never load all clients).
+let clPinned = false, clHideT = null;
+function agoShort(ts){ const d = Math.floor((Date.now() - ts) / 86400000); return d <= 0 ? 'σήμερα' : d === 1 ? 'χθες' : d < 30 ? `πριν ${d} ημ.` : new Date(ts).toLocaleDateString('el-GR'); }
+function renderClPop(){
+  const q = norm($('#cl-q').value.trim()), dq = q.replace(/\D/g, '');
+  const list = q
+    ? clients.filter(c => norm(c.name).includes(q) || (dq && c.phone.includes(dq))).slice(0, 10)
+    : [...clients].sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 10);
+  $('#cl-pop .cl-head strong').textContent = q ? 'Αποτελέσματα' : 'Τελευταίοι πελάτες';
+  $('#cl-pop .cl-head .hint').textContent = q ? `${list.length}${list.length === 10 ? '+' : ''}` : 'οι 10 πιο πρόσφατοι';
+  $('#cl-list').innerHTML = list.length ? list.map(c => `<li><button type="button" data-cl="${c.id}"><span class="ini" aria-hidden="true">${esc(c.name.split(' ').map(w => w[0]).join('').slice(0,2))}</span><span>${esc(c.name)}<small>${esc(c.phone)}${c.alert ? ' · ⚠' : ''}</small></span><span class="when">${q ? '' : agoShort(c.added || 0)}</span></button></li>`).join('') : '<li class="empty">Κανένας πελάτης</li>';
+  $('#cl-list').querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { closeClientsPop(); openClient(b.dataset.cl); });
+}
+function openClientsPop(focusSearch){
+  clearTimeout(clHideT);
+  const pop = $('#cl-pop'), btn = $('#clients-btn'), r = btn.getBoundingClientRect();
+  if (pop.hidden) { $('#cl-q').value = ''; renderClPop(); }
+  pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
+  pop.style.left = (r.right + 8) + 'px';
+  pop.style.top = Math.max(8, Math.min(r.top - 10, innerHeight - pop.offsetHeight - 8)) + 'px';
+  if (focusSearch) { clPinned = true; setTimeout(() => $('#cl-q').focus(), 0); }
+}
+function closeClientsPop(){ clPinned = false; $('#cl-pop').hidden = true; $('#clients-btn').setAttribute('aria-expanded', 'false'); }
+function hideClSoon(){ if (clPinned) return; clearTimeout(clHideT); clHideT = setTimeout(closeClientsPop, 220); }
+$('#clients-btn').addEventListener('mouseenter', () => openClientsPop(false));
+$('#clients-btn').addEventListener('mouseleave', hideClSoon);
+$('#clients-btn').addEventListener('click', () => { if (clPinned) closeClientsPop(); else openClientsPop(true); });
+$('#cl-pop').addEventListener('mouseenter', () => clearTimeout(clHideT));
+$('#cl-pop').addEventListener('mouseleave', hideClSoon);
+$('#cl-pop').addEventListener('focusin', () => { clPinned = true; });
+$('#cl-q').addEventListener('input', renderClPop);
+$('#cl-q').addEventListener('keydown', e => { if (e.key === 'Enter') { const f = $('#cl-list [data-cl]'); if (f) f.click(); } if (e.key === 'Escape') { e.stopPropagation(); closeClientsPop(); $('#clients-btn').focus(); } });
+$('#cl-new').onclick = () => { closeClientsPop(); showView('newclient'); };
+document.addEventListener('mousedown', e => { if (!$('#cl-pop').hidden && !e.target.closest('#cl-pop') && !e.target.closest('#clients-btn')) closeClientsPop(); });
+
+// ---------- Keyboard shortcuts ----------
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!$('#cl-pop').hidden) { closeClientsPop(); return; }
+    if ($('#help-bg').classList.contains('show')) $('#help-bg').classList.remove('show');
+    else if ($('#list-bg').classList.contains('show')) $('#list-bg').classList.remove('show');
+    else if ($('#modal-bg').classList.contains('show')) closeModal();
+    else if ($('#bell-pop').classList.contains('show')) $('#bell-pop').classList.remove('show');
+    else if ($('#drawer').classList.contains('open')) closeDrawer();
+    return;
+  }
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (['input','textarea','select'].includes(tag) || e.target.isContentEditable) return;
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && currentView === 'diary') { e.preventDefault(); undoLast(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (['#modal-bg','#help-bg','#list-bg'].some(s => $(s).classList.contains('show'))) return;
+  const k = e.key; const go = fn => { e.preventDefault(); fn(); };
+  if (k === 'n' || k === 'N') go(() => openModal(currentView === 'client' ? { client:recordId } : {}));
+  else if (k === '/') go(() => $('#search').focus());
+  else if (k === '?') go(() => $('#help-bg').classList.add('show'));
+  else if (k === 'h' || k === 'H') go(() => showView('home'));
+  else if (k === '1') go(() => showView('diary'));
+  else if (k === '2') go(() => openClientsPop(true));
+  else if (k === 't' || k === 'T') go(() => { if (currentView !== 'diary') showView('diary'); $('#today-btn').click(); });
+  else if (currentView === 'diary') {
+    if (k === 'ArrowLeft') go(() => $('#prev-btn').click());
+    else if (k === 'ArrowRight') go(() => $('#next-btn').click());
+    else if (k === 'd' || k === 'D') go(() => document.querySelector('[data-mode="day"]').click());
+    else if (k === 'w' || k === 'W') go(() => document.querySelector('[data-mode="week"]').click());
+  }
+});
+$('#help-btn').onclick = () => $('#help-bg').classList.add('show');
+$('#foot-help').onclick = () => $('#help-bg').classList.add('show');
+$('#foot-support').onclick = () => toast('Υποστήριξη: [το email σου]');
+$('#help-close').onclick = () => $('#help-bg').classList.remove('show');
+$('#help-bg').addEventListener('click', e => { if (e.target.id === 'help-bg') $('#help-bg').classList.remove('show'); });
+$('#list-close').onclick = () => $('#list-bg').classList.remove('show');
+$('#list-bg').addEventListener('click', e => { if (e.target.id === 'list-bg') $('#list-bg').classList.remove('show'); });
+addEventListener('resize', () => { if (currentView === 'diary') renderDiary(); });
+
+// ---------- Start ----------
+renderLegend();
+renderDiary();
+scrollToNow();
+</script>
+</body>
+</html>
