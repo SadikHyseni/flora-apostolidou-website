@@ -5,7 +5,7 @@
 | Folder | What it is | How to open |
 |---|---|---|
 | `website/` | The public website (Greek/English): services, gallery, reviews, contact, 5-step booking with several services, client login and "Τα ραντεβού μου", admin login through the website. | Open `website/index.html` in a browser, or run a local server (below). |
-| `admin/` | The admin prototype: Dentally-style diary (drag/resize appointments, breaks/leave), client records, new client form, services, gallery, reviews, settings (hours, staff rotas, holidays, online rules). | Open `admin/index.html` in a browser. |
+| `admin/` | The admin prototype: Diary (drag/resize appointments, breaks/leave), client records, new client form, services, gallery, reviews, settings (hours, staff rotas, holidays, online rules). | Open `admin/index.html` in a browser. |
 | `nextjs-backend/` | Real backend code for Next.js + Supabase + Stripe: database tables, booking/deposit API, Stripe webhook, login/register, roles (customer/admin), protected /admin. | Copy into a Next.js project (see below). |
 
 ## Editing the website
