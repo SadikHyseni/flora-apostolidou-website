@@ -1,5 +1,7 @@
 # Flora Apostolidou — Nail & Beauty Studio
 
+Website demo link: https://heroic-cendol-4fef7b.netlify.app
+
 ## Folders
 
 | Folder | What it is | How to open |
